@@ -1,0 +1,2719 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0E1522">
+<meta name="description" content="시낭송대회 AI 지휘본부 — 73개 업무를 7단계로 지휘하는 모바일 웹앱 (B1 골격)">
+<meta name="robots" content="noindex, nofollow">
+<title>시낭송대회 AI 지휘본부</title>
+<style>
+*{box-sizing:border-box}
+:root{
+  --night:#0E1522; --night2:#141E30; --night3:#1B2740; --line:#24314D; --line2:#1B2537;
+  --ink:#F2EEE4; --ink2:#C3CBD9; --muted:#8C99AE;
+  --gold:#D9B45B; --gold2:#F0CE85;
+  --ok:#5FD3A0; --info:#7FA8FF; --warn:#F0B45E; --danger:#FF8B84; --waitc:#B79CFF;
+  --paper:#FFFFFF; --paperink:#151515;
+  --r:18px;
+  --kr:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","Segoe UI",system-ui,sans-serif;
+  --mono:"SF Mono",Menlo,Consolas,"D2Coding",monospace;
+}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--night);color:var(--ink);font-family:var(--kr);
+  font-size:16.5px;line-height:1.7;letter-spacing:-.012em;-webkit-font-smoothing:antialiased;
+  word-break:keep-all;overflow-wrap:anywhere}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{
+  outline:2px solid var(--gold);outline-offset:2px}
+h1,h2,h3,h4,p{margin:0}
+.muted{color:var(--muted)}
+a{color:var(--info)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* ── 껍데기 ─────────────────────────────── */
+.app{min-height:100vh}
+.main{min-width:0}
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  padding:10px 14px;background:rgba(14,21,34,.94);backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--line)}
+.brandbtn{display:flex;align-items:center;gap:9px;padding:4px 2px;min-height:48px;color:var(--ink);text-align:left}
+.logo{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:19px;
+  background:linear-gradient(180deg,#22314F,#17233A);border:1px solid #2E3D5C;flex:0 0 auto}
+.logo svg{width:21px;height:21px}
+.bt{display:flex;flex-direction:column;line-height:1.2}
+.bt b{font-size:13.5px;letter-spacing:.02em;color:var(--ink)}
+.bt i{font-style:normal;font-size:12px;color:var(--gold);font-weight:800;letter-spacing:.06em}
+.badge{font-size:11.5px;font-weight:800;letter-spacing:.06em;padding:4px 9px;border-radius:999px;white-space:nowrap}
+.badge.drill{color:#0E1522;background:var(--gold);border:1px solid var(--gold2)}
+.badge.rec{color:var(--gold);border:1px solid rgba(217,180,91,.5);background:rgba(217,180,91,.1)}
+.contest{flex:1 1 190px;min-width:0;display:flex;align-items:center;gap:8px;min-height:48px;
+  padding:7px 12px;border-radius:14px;border:1px solid var(--line);background:var(--night2);text-align:left}
+.contest .cname{flex:1;min-width:0;font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.contest .cname small{display:block;font-size:11.5px;font-weight:700;color:var(--muted);margin-top:1px}
+.dd{font-variant-numeric:tabular-nums;font-size:13px;font-weight:800;color:var(--gold);
+  padding:3px 8px;border-radius:999px;background:rgba(217,180,91,.12);border:1px solid rgba(217,180,91,.32);white-space:nowrap}
+.dd.tbd{color:var(--muted);background:rgba(140,153,174,.12);border-color:var(--line)}
+.dd.past{color:var(--ink2)}
+.caret{color:var(--muted);font-size:12px}
+.help{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--night2);
+  color:var(--ink2);font-weight:900;font-size:16px;flex:0 0 auto}
+
+.view{max-width:1000px;margin:0 auto;padding:16px 14px 116px}
+.foot{color:var(--muted);font-size:12.5px;line-height:1.6;margin:22px 2px 0}
+
+/* 하단 탭 */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(5,1fr);
+  gap:2px;padding:6px 6px calc(6px + env(safe-area-inset-bottom));
+  background:rgba(16,24,39,.97);backdrop-filter:blur(14px);border-top:1px solid var(--line)}
+.tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+  min-height:52px;border-radius:12px;color:var(--muted);font-size:11.5px;font-weight:800;letter-spacing:.01em}
+.tab svg{width:22px;height:22px}
+.tab.on{color:var(--gold);background:rgba(217,180,91,.1)}
+
+/* 데스크톱 레일 */
+.rail{display:none}
+@media(min-width:960px){
+  .rail{display:flex;flex-direction:column;position:fixed;left:0;top:0;bottom:0;width:250px;z-index:35;
+    padding:22px 16px 18px;background:#0B111C;border-right:1px solid var(--line)}
+  .rlogo{display:flex;align-items:center;gap:10px;padding:2px 6px 18px}
+  .rlogo .logo{width:42px;height:42px;font-size:21px}
+  .rlogo b{display:block;font-size:14.5px}
+  .rlogo i{display:block;font-style:normal;font-size:11.5px;font-weight:800;color:var(--gold);letter-spacing:.08em}
+  .rcontest{width:100%;margin:0 0 16px}
+  .rnav{display:flex;flex-direction:column;gap:4px}
+  .rnav .tab{flex-direction:row;justify-content:flex-start;gap:11px;min-height:48px;padding:0 12px;font-size:14px}
+  .rnav .tab svg{width:20px;height:20px}
+  .rfoot{margin-top:auto;font-size:11.5px;line-height:1.6;color:var(--muted);padding:10px 8px 0;border-top:1px solid var(--line2)}
+  .main{margin-left:250px}
+  .tabbar{display:none}
+  .brandbtn{display:none}
+  .topbar{padding:14px 30px}
+  .view{padding:26px 30px 64px;max-width:1040px}
+  .contest{flex:0 1 auto;min-width:320px;margin-left:auto}
+  .view{max-width:920px}
+}
+@media(min-width:1100px){
+  .tasks{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+}
+@media(max-width:640px){
+  .topbar{display:grid;grid-template-columns:1fr auto auto;gap:8px}
+  .brandbtn{grid-column:1;grid-row:1}
+  .badge{grid-column:2;grid-row:1;align-self:center}
+  .help{grid-column:3;grid-row:1;width:40px;height:40px}
+  .contest{grid-column:1/-1;grid-row:2}
+}
+
+/* ── 공통 부품 ───────────────────────────── */
+.card{background:linear-gradient(180deg,rgba(27,39,64,.5),rgba(20,30,48,.92));
+  border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:0 0 12px}
+.card.flat{background:var(--night2)}
+.ch{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px}
+.ch h2{font-size:17px;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;gap:7px}
+.ch .num{font-variant-numeric:tabular-nums;color:var(--gold);font-size:19px;font-weight:900}
+.ch .side{font-size:12.5px;color:var(--muted);font-weight:700;white-space:nowrap}
+.sub{color:var(--muted);font-size:13px;font-weight:600}
+.gold{color:var(--gold)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;
+  padding:0 16px;border-radius:13px;border:1px solid var(--line);background:var(--night3);
+  color:var(--ink);font-size:15px;font-weight:800}
+.btn.primary{background:linear-gradient(180deg,#E8C878,#D9B45B);color:#20180A;border-color:#E8C878}
+.btn.ghost{background:transparent}
+.btn.block{width:100%}
+.btn.sm{min-height:40px;padding:0 12px;font-size:13.5px;border-radius:11px}
+.note{color:var(--muted);font-size:12.5px;line-height:1.55}
+.divider{height:1px;background:var(--line2);margin:10px 0}
+
+/* 지휘실 */
+.hello{padding:6px 2px 14px}
+.hello .kick{font-size:12.5px;letter-spacing:.08em;color:var(--gold);font-weight:800}
+.hello h1{font-size:26px;line-height:1.25;letter-spacing:-.035em;font-weight:900;margin-top:3px}
+.hello .line{color:var(--ink2);font-size:14px;margin-top:5px}
+.hello .line b{color:var(--ink)}
+.hello .line2{color:var(--ink2);font-size:13.5px;margin-top:2px}
+.hello .line2 b{color:var(--gold);white-space:nowrap}
+.prog-top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.prog-top .big{font-size:32px;line-height:1;font-weight:900;letter-spacing:-.04em;font-variant-numeric:tabular-nums;color:var(--gold)}
+.prog-top .big small{font-size:14px;color:var(--ink2);font-weight:800;letter-spacing:0}
+.bar{height:10px;border-radius:999px;background:#0A101B;border:1px solid var(--line2);overflow:hidden;margin:12px 0 9px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#B8933F,#E8C878);border-radius:999px}
+.statline{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:12.5px;color:var(--ink2);font-weight:700}
+.statline b{color:var(--ink)}
+.statline .sdec{color:var(--warn)}
+.statline .late{color:var(--danger)}
+.statline .rep{color:var(--waitc)}
+
+.today{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.today li{display:flex;align-items:center;gap:10px}
+.chk{width:46px;height:46px;min-height:46px;border-radius:12px;border:1.5px solid #3A4A6B;background:#101A2B;
+  display:grid;place-items:center;flex:0 0 auto}
+.chk svg{width:20px;height:20px;color:transparent}
+.chk:hover{border-color:var(--gold)}
+.today .body{flex:1;min-width:0;padding:7px 0}
+.today .body b{display:block;font-size:15.5px;font-weight:800;line-height:1.4}
+.today .body span{display:block;font-size:12px;color:var(--muted);font-weight:700;margin-top:2px}
+.empty{padding:8px 2px 4px;color:var(--ink2);font-size:14px}
+
+.dec{border:1px solid rgba(240,180,94,.32);background:linear-gradient(180deg,rgba(240,180,94,.08),rgba(20,30,48,.6));
+  border-radius:14px;padding:13px 13px 12px;margin:0 0 8px}
+.dec h3{font-size:15px;font-weight:800;display:flex;gap:7px;align-items:flex-start;line-height:1.45}
+.dec h3 .q{color:var(--warn);font-weight:900}
+.dec p{font-size:13px;color:var(--ink2);margin:5px 0 9px}
+.dec .row{display:flex;gap:8px;flex-wrap:wrap}
+
+.awards{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.awards .big{font-size:24px;font-weight:900;color:var(--gold);font-variant-numeric:tabular-nums;letter-spacing:-.03em}
+.awards .bd{font-size:13px;color:var(--ink2);font-weight:700}
+.awards .sets{display:block;width:100%;font-size:12.5px;color:var(--muted);font-weight:700;margin-top:3px}
+
+.due-list{list-style:none;margin:0;padding:0}
+.due-list li{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line2)}
+.due-list li:last-child{border-bottom:0}
+.due-list .when{flex:0 0 92px;font-size:12px;color:var(--gold);font-weight:800;font-variant-numeric:tabular-nums}
+.due-list .what{flex:1;min-width:0}
+.due-list .what b{display:block;font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.due-list .what span{display:block;font-size:11.5px;color:var(--muted);font-weight:700}
+.due-list .who{font-size:11.5px;color:var(--ink2);font-weight:700;white-space:nowrap}
+
+.phases{display:flex;flex-direction:column;gap:9px}
+.prow{display:grid;grid-template-columns:92px 1fr 52px;gap:9px;align-items:center}
+.prow .pn{font-size:12px;font-weight:800;color:var(--ink2);white-space:nowrap}
+.prow .pn small{display:block;color:var(--muted);font-weight:700;font-size:10.5px}
+.prow .bar{margin:0;height:8px}
+.prow .pc{font-size:11.5px;color:var(--muted);font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
+/* 단계 행 = 누를 수 있는 버튼 */
+.prow-btn{display:grid;grid-template-columns:92px 1fr 52px 16px;gap:9px;align-items:center;
+  width:100%;border:1px solid transparent;background:transparent;padding:8px 6px;border-radius:12px;
+  color:inherit;font:inherit;text-align:left;-webkit-tap-highlight-color:transparent;
+  transition:background .15s,border-color .15s}
+.prow-btn .pgo{font-size:18px;line-height:1;font-weight:900;color:var(--gold);opacity:.55;text-align:right}
+.prow-btn:active{background:rgba(217,180,91,.16);border-color:rgba(217,180,91,.35)}
+.prow-btn:active .pgo{opacity:1}
+@media(hover:hover){.prow-btn:hover{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.08)}
+  .prow-btn:hover .pgo{opacity:.95}}
+
+/* 업무 보드 */
+.board-title{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:2px 0 12px}
+.board-title h1{font-size:24px;font-weight:900;letter-spacing:-.03em}
+.board-title p{font-size:12.5px;color:var(--muted);font-weight:700;margin-top:2px}
+.filters{background:var(--night2);border:1px solid var(--line);border-radius:16px;padding:11px 12px;margin:0 0 12px}
+.filters.hide{display:none}
+.fbar{display:flex;align-items:center;gap:8px;margin:0 0 10px;flex-wrap:wrap}
+.fbar .fsum{flex:1;min-width:0;font-size:12.5px;color:var(--muted);font-weight:700}
+.btn.sm.on{border-color:rgba(217,180,91,.55);color:var(--gold);background:rgba(217,180,91,.12)}
+@media(min-width:960px){.filters.hide{display:block}.fbar{display:none}}
+.frow{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:5px 0}
+.frow + .frow{border-top:1px solid var(--line2)}
+.flabel{font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--muted);flex:0 0 62px}
+.chip{min-height:34px;padding:0 10px;border-radius:999px;border:1px solid var(--line);
+  background:#101A2B;color:var(--ink2);font-size:12.5px;font-weight:700;display:inline-flex;align-items:center;gap:5px}
+.chip b{font-variant-numeric:tabular-nums;color:var(--muted);font-weight:800}
+.chip.on{background:rgba(217,180,91,.14);border-color:rgba(217,180,91,.55);color:var(--gold)}
+.chip.on b{color:var(--gold)}
+select.fsel{min-height:38px;border-radius:10px;border:1px solid var(--line);background:#101A2B;
+  color:var(--ink);padding:0 8px;font-size:13px;font-weight:700;max-width:100%}
+.count{font-size:12.5px;color:var(--muted);font-weight:700;margin:0 2px 8px}
+.count b{color:var(--ink);font-variant-numeric:tabular-nums}
+.ghead{display:flex;align-items:baseline;gap:8px;margin:16px 2px 8px}
+.ghead b{font-size:14px;color:var(--gold);letter-spacing:.02em}
+.ghead span{font-size:12px;color:var(--muted);font-weight:700}
+.ghead-btn{width:100%;border:1px solid transparent;border-radius:11px;padding:7px 6px;background:transparent;
+  color:inherit;font:inherit;text-align:left;-webkit-tap-highlight-color:transparent;transition:background .15s,border-color .15s}
+.ghead .gh{margin-left:auto;font-size:11.5px;color:var(--gold);font-weight:800;opacity:.7;white-space:nowrap}
+.ghead-btn:active{background:rgba(217,180,91,.16);border-color:rgba(217,180,91,.35)}
+.ghead-btn:active .gh{opacity:1}
+@media(hover:hover){.ghead-btn:hover{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.08)}
+  .ghead-btn:hover .gh{opacity:1}}
+.tasks{display:flex;flex-direction:column;gap:8px}
+.task{background:var(--night2);border:1px solid var(--line);border-radius:15px;padding:11px 12px;
+  display:flex;flex-direction:column;gap:9px;min-width:0}
+.task.late{border-color:rgba(255,139,132,.4)}
+.task-hit{display:block;width:100%;text-align:left;padding:0;min-height:0;color:inherit}
+.tline{display:flex;gap:8px;align-items:baseline;min-width:0}
+.tid{font-family:var(--mono);font-size:11.5px;font-weight:800;color:var(--gold);letter-spacing:.02em;flex:0 0 auto}
+.ttl{font-size:15.5px;font-weight:800;line-height:1.4;min-width:0}
+.tmeta{display:flex;flex-wrap:wrap;gap:4px 7px;margin-top:4px;font-size:11.5px;color:var(--ink2);font-weight:700}
+.tmeta .dot{color:#4A5A78}
+.tgoal{display:block;margin-top:4px;font-size:11.5px;color:var(--muted);line-height:1.45;
+  display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.tacts{display:flex;align-items:center;gap:8px}
+.stbtn{min-height:38px;padding:0 12px;border-radius:999px;font-size:12.5px;font-weight:800;border:1px solid transparent}
+.st-wait{color:#C3CBD9;background:rgba(140,153,174,.14);border-color:rgba(140,153,174,.3)}
+.st-prog{color:#9FC0FF;background:rgba(127,168,255,.14);border-color:rgba(127,168,255,.34)}
+.st-reply{color:#C9B6FF;background:rgba(183,156,255,.13);border-color:rgba(183,156,255,.34)}
+.st-done{color:#7FE3BB;background:rgba(95,211,160,.14);border-color:rgba(95,211,160,.36)}
+.st-late{color:#FFA8A2;background:rgba(255,139,132,.13);border-color:rgba(255,139,132,.38)}
+.st-dec{color:#F5C87E;background:rgba(240,180,94,.13);border-color:rgba(240,180,94,.36)}
+.latechip{font-size:10.5px;font-weight:800;color:#FFA8A2;background:rgba(255,139,132,.13);
+  border:1px solid rgba(255,139,132,.38);padding:1px 7px;border-radius:999px;white-space:nowrap}
+.tacts .ghost{margin-left:auto;min-height:38px;padding:0 11px;border-radius:11px;border:1px solid var(--line);
+  background:#101A2B;color:var(--ink2);font-size:12.5px;font-weight:800}
+
+/* 담당 */
+.seg{display:inline-flex;padding:3px;border-radius:999px;background:#0B1220;border:1px solid var(--line);margin-bottom:12px}
+.seg button{min-height:40px;padding:0 16px;border-radius:999px;color:var(--ink2);font-size:13.5px;font-weight:800}
+.seg button.on{background:var(--gold);color:#20180A}
+.person{display:flex;align-items:center;gap:12px;padding:12px;border-radius:15px;background:var(--night2);
+  border:1px solid var(--line);margin:0 0 8px;width:100%;text-align:left;min-height:64px}
+.glyph{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;flex:0 0 auto;
+  background:#182339;border:1px solid #2B3A59;color:var(--gold);font-weight:900;font-size:16px}
+.person .info{flex:1;min-width:0}
+.person .info b{display:block;font-size:15px;font-weight:800}
+.person .info span{display:block;font-size:12px;color:var(--muted);font-weight:700;margin-top:1px}
+.person .cnt{font-size:12px;color:var(--ink2);font-weight:800;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.person .cnt i{display:block;font-style:normal;color:var(--muted);font-size:10.5px;font-weight:700}
+
+/* 설정 */
+.sec{margin:0 0 14px}
+.sec > h2{font-size:15px;color:var(--gold);letter-spacing:.05em;font-weight:800;margin:0 2px 8px}
+.field{display:block;margin:0 0 11px}
+.field > span{display:block;font-size:12.5px;color:var(--ink2);font-weight:800;margin:0 2px 5px}
+.field input[type=text],.field input[type=tel],.field input[type=date],.field textarea,.field select{
+  width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line);background:#0F1929;
+  color:var(--ink);padding:10px 12px;font-size:15px}
+.field textarea{min-height:88px;resize:vertical;line-height:1.6}
+.hint{font-size:11.5px;color:var(--muted);margin:5px 2px 0;line-height:1.5}
+.step{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0}
+.step .lab{font-size:14px;font-weight:700}
+.step .ctl{display:flex;align-items:center;gap:8px}
+.step .ctl output{min-width:38px;text-align:center;font-size:16px;font-weight:900;font-variant-numeric:tabular-nums;color:var(--gold)}
+.num-btn{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--night3);
+  color:var(--ink);font-size:19px;font-weight:800;display:grid;place-items:center}
+.award-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line2)}
+.award-row .ctl{display:flex;align-items:center;gap:8px}
+.award-row .ctl output{min-width:34px;text-align:center;font-size:16px;font-weight:900;font-variant-numeric:tabular-nums;color:var(--gold)}
+.award-row:last-of-type{border-bottom:0}
+.award-row .g{font-size:14px;font-weight:800}
+.award-total{display:flex;align-items:baseline;gap:7px;margin-top:9px;padding-top:9px;border-top:1px solid var(--line)}
+.award-total b{font-size:22px;color:var(--gold);font-weight:900;font-variant-numeric:tabular-nums}
+.award-total span{font-size:12.5px;color:var(--muted);font-weight:700}
+.file-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px dashed #35466A;
+  border-radius:12px;background:#0F1929;font-size:13px;color:var(--ink2);flex-wrap:wrap}
+.file-row .fname{flex:1;min-width:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sealbox{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.sealprev{width:74px;height:74px;border-radius:12px;border:1px dashed #3A4A6B;background:#0F1929;
+  display:grid;place-items:center;overflow:hidden;flex:0 0 auto}
+.sealprev img{width:100%;height:100%;object-fit:contain}
+.sealprev span{font-size:10.5px;color:var(--muted);font-weight:700;text-align:center;line-height:1.3}
+.rowbtns{display:flex;gap:8px;flex-wrap:wrap}
+
+/* 안내 */
+.urlbox{display:flex;align-items:center;gap:8px;background:#0F1929;border:1px solid var(--line);
+  border-radius:12px;padding:10px 12px;margin:8px 0 10px;flex-wrap:wrap}
+.urlbox code{font-family:var(--mono);font-size:12px;color:#CFE0FF;overflow-wrap:anywhere;flex:1;min-width:0}
+.qrwrap{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.qrbox{width:168px;max-width:52vw;padding:9px;background:#fff;border-radius:14px;flex:0 0 auto}
+.qrbox svg{width:100%;height:auto;display:block}
+.qsteps{list-style:none;margin:0;padding:0;counter-reset:s}
+.qsteps li{counter-increment:s;position:relative;padding:7px 0 7px 34px;font-size:13.5px;color:var(--ink2);line-height:1.5}
+.qsteps li:before{content:counter(s);position:absolute;left:0;top:7px;width:24px;height:24px;border-radius:50%;
+  background:rgba(217,180,91,.14);border:1px solid rgba(217,180,91,.4);color:var(--gold);
+  font-size:12px;font-weight:900;display:grid;place-items:center}
+
+/* 시트 */
+.sheet{position:fixed;inset:0;z-index:80;display:none}
+.sheet.open{display:block}
+.backdrop{position:absolute;inset:0;background:rgba(4,8,15,.66);backdrop-filter:blur(2px)}
+.panel{position:absolute;left:0;right:0;bottom:0;max-height:88vh;overflow:auto;-webkit-overflow-scrolling:touch;
+  background:#101A2B;border:1px solid var(--line);border-bottom:0;border-radius:22px 22px 0 0;
+  padding:18px 16px calc(22px + env(safe-area-inset-bottom));box-shadow:0 -20px 60px rgba(0,0,0,.5)}
+@media(min-width:960px){
+  .panel{left:50%;right:auto;bottom:auto;top:50%;transform:translate(-50%,-50%);width:620px;
+    max-height:84vh;border-radius:20px;border-bottom:1px solid var(--line)}
+}
+.sh-head{display:flex;align-items:flex-start;gap:12px;margin-bottom:10px}
+.sh-head h2{font-size:19px;font-weight:900;line-height:1.35;letter-spacing:-.02em;flex:1}
+.sh-head .x{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);
+  background:var(--night3);color:var(--ink2);font-size:16px;flex:0 0 auto}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.tag{font-size:11.5px;font-weight:800;padding:4px 9px;border-radius:999px;background:#182339;
+  border:1px solid var(--line);color:var(--ink2)}
+.blk{border:1px solid var(--line);border-radius:14px;padding:12px;margin:0 0 10px;background:#0D1626}
+.blk h3{font-size:13px;color:var(--gold);font-weight:800;margin:0 0 6px;letter-spacing:.02em}
+.blk p{font-size:14px;color:var(--ink2);line-height:1.6}
+.blk .btn{margin-top:10px}
+textarea.ins{width:100%;min-height:272px;border-radius:12px;border:1px solid var(--line);
+  background:#0A121F;color:#E9E3D6;padding:12px;font-size:13.5px;line-height:1.65;
+  font-family:var(--kr);resize:vertical}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btnrow .btn{flex:1 1 140px}
+.opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:13px;border-radius:15px;
+  border:1px solid var(--line);background:var(--night2);margin:0 0 8px;min-height:64px}
+.opt.on{border-color:var(--gold);background:rgba(217,180,91,.08)}
+.opt .radio{width:20px;height:20px;border-radius:50%;border:2px solid #4A5A78;flex:0 0 auto}
+.opt.on .radio{border-color:var(--gold);box-shadow:inset 0 0 0 4px var(--gold)}
+.opt .oi{flex:1;min-width:0}
+.opt .oi b{display:block;font-size:14.5px;font-weight:800}
+.opt .oi span{display:block;font-size:11.5px;color:var(--muted);font-weight:700;margin-top:2px}
+.opt .oa{font-size:12px;font-weight:800;color:var(--gold);white-space:nowrap}
+.segbtns{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 10px}
+.segbtns button{flex:1 1 70px;min-height:42px;border-radius:11px;border:1px solid var(--line);
+  background:#0F1929;color:var(--ink2);font-size:12.5px;font-weight:800}
+.segbtns button.on{background:rgba(217,180,91,.16);border-color:rgba(217,180,91,.5);color:var(--gold)}
+
+/* 상장 견본 */
+.award-paper{background:var(--paper);color:var(--paperink);border-radius:6px;padding:26px 22px 22px;
+  font-family:"Nanum Myeongjo","Batang","바탕",serif;text-align:center;position:relative;
+  border:1px solid #DCD6C8;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.award-paper .ap-kicker{font-family:var(--kr);font-size:10.5px;letter-spacing:.3em;color:#7A6A43;font-weight:800}
+.award-paper .ap-name{font-size:17px;font-weight:700;margin-top:8px;letter-spacing:.02em}
+.award-paper .ap-title{font-size:34px;letter-spacing:.28em;font-weight:800;margin:10px 0 2px;text-indent:.28em}
+.award-paper .ap-grade{display:inline-block;font-family:var(--kr);font-size:12px;font-weight:900;
+  border:1px solid #222;padding:3px 12px;border-radius:999px;margin-top:4px;letter-spacing:.08em}
+.award-paper .ap-rec{font-size:14px;line-height:1.9;margin:14px 4px 0;color:#222}
+.award-paper .ap-rec b{font-weight:800}
+.award-paper .ap-date{margin-top:16px;font-size:13px;color:#333;letter-spacing:.06em}
+.award-paper .ap-sign{margin-top:10px;font-size:15px;font-weight:800;position:relative;display:inline-block;padding:0 8px}
+.award-paper .ap-sign .seal{position:absolute;left:100%;margin-left:6px;top:50%;transform:translateY(-50%);width:54px;height:54px;border-radius:50%;
+  border:2px dashed #B3392E;color:#B3392E;font-family:var(--kr);font-size:9px;font-weight:800;
+  display:grid;place-items:center;line-height:1.15;opacity:.85;overflow:hidden}
+.award-paper .ap-sign .seal img{width:100%;height:100%;object-fit:contain}
+.award-paper .ap-no{font-family:var(--kr);font-size:9.5px;color:#777;margin-top:14px;letter-spacing:.05em}
+.award-paper .cut{position:absolute;right:8px;bottom:8px;width:34px;height:34px;border-right:1px dashed #BBB;border-bottom:1px dashed #BBB}
+.paper-note{margin-top:10px}
+
+/* 온보딩 */
+.onboard{position:fixed;inset:0;z-index:100;display:none;background:
+  radial-gradient(80% 60% at 50% 0%,rgba(217,180,91,.14),rgba(14,21,34,0) 70%),#0B111C;
+  padding:calc(14px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom));overflow:auto}
+.onboard.open{display:flex;flex-direction:column}
+.ob-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ob-brand{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:800;color:var(--ink2)}
+.ob-skip{min-height:44px;padding:0 14px;border-radius:999px;border:1px solid var(--line);
+  background:transparent;color:var(--ink2);font-size:13px;font-weight:800}
+.ob-card{flex:1;display:flex;flex-direction:column;justify-content:center;max-width:560px;width:100%;
+  margin:0 auto;padding:18px 0}
+.ob-kicker{font-size:12px;letter-spacing:.16em;color:var(--gold);font-weight:800;text-align:center}
+.ob-art{background:linear-gradient(180deg,#17233A,#101A2B);border:1px solid var(--line);border-radius:22px;
+  padding:20px 18px;margin:16px 0 20px;min-height:184px;display:flex;flex-direction:column;justify-content:center;gap:12px}
+.ob-card h2{font-size:23px;line-height:1.35;font-weight:900;letter-spacing:-.035em}
+.ob-card h2 em{font-style:normal;color:var(--gold)}
+.ob-card p{font-size:15px;color:var(--ink2);margin-top:8px;line-height:1.65}
+.ob-dots{display:flex;gap:7px;justify-content:center;margin:18px 0 14px}
+.ob-dots i{width:8px;height:8px;border-radius:50%;background:#33415E}
+.ob-dots i.on{background:var(--gold);width:22px;border-radius:99px}
+.ob-cta{display:flex;gap:9px;flex-wrap:wrap}
+.ob-cta .btn{flex:1 1 160px}
+.ob-foot{font-size:11.5px;color:var(--muted);text-align:center;margin-top:12px;line-height:1.5}
+.mini7{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;align-items:end}
+.mini7 div{background:linear-gradient(180deg,#2C3E60,#1B2740);border:1px solid #33456A;border-radius:7px;
+  height:calc(28px + var(--h) * 8px);display:flex;flex-direction:column;justify-content:flex-end;align-items:center;
+  padding-bottom:4px;font-size:9px;font-weight:800;color:#AFC0DA}
+.mini7 div.gold{border-color:rgba(217,180,91,.5);background:linear-gradient(180deg,#3E3624,#241F16);color:var(--gold)}
+.ob-dec{border:1px solid rgba(240,180,94,.35);border-radius:14px;padding:12px;background:rgba(240,180,94,.06)}
+.ob-dec b{display:block;font-size:13.5px;line-height:1.5}
+.ob-dec span{display:block;font-size:11.5px;color:var(--ink2);margin-top:4px}
+.ob-copy{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ob-copy .fake{min-height:40px;padding:0 14px;border-radius:11px;background:var(--gold);color:#20180A;
+  font-size:12.5px;font-weight:900;display:inline-flex;align-items:center}
+.ob-copy .arrow{color:var(--muted);font-size:18px}
+.ob-bubble{background:#26324A;border:1px solid #35456A;border-radius:12px 12px 12px 3px;padding:9px 12px;
+  font-size:12.5px;color:var(--ink2);line-height:1.5}
+
+/* 토스트 */
+.toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,14px);z-index:120;max-width:88vw;
+  padding:12px 16px;border-radius:13px;background:#20304D;border:1px solid #3A4C71;color:var(--ink);
+  font-size:13.5px;font-weight:700;box-shadow:0 12px 34px rgba(0,0,0,.5);opacity:0;pointer-events:none;
+  transition:opacity .18s,transform .18s;text-align:center;line-height:1.45}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media(min-width:960px){.toast{bottom:32px}}
+
+/* ── 공통 제목 ──────────────────────────────────────── */
+.board-title{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;margin:2px 2px 14px}
+.board-title > div{flex:1;min-width:0}
+.board-title h1{font-size:26px;line-height:1.2;letter-spacing:-.035em;font-weight:900}
+.board-title p{color:var(--muted);font-size:12.5px;font-weight:700;margin-top:3px}
+
+/* ── 문서함 (B2) ────────────────────────────────────── */
+.docstats{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.docstats span{font-size:12px;font-weight:700;color:var(--ink2);background:#101A2B;
+  border:1px solid var(--line);border-radius:999px;padding:4px 10px}
+.docstats span b{color:var(--gold);font-variant-numeric:tabular-nums}
+.warnbox{display:flex;gap:9px;align-items:flex-start;border:1px solid rgba(240,180,94,.4);
+  background:rgba(240,180,94,.07);border-radius:14px;padding:11px 12px;margin:0 0 12px;
+  font-size:12.5px;color:#F3DDB4;line-height:1.55;font-weight:700}
+.warnbox b{color:var(--gold)}
+.doclist{display:flex;flex-direction:column;gap:9px}
+.doccard{display:grid;grid-template-columns:44px 1fr;gap:11px;align-items:start;
+  background:var(--night2);border:1px solid var(--line);border-radius:16px;padding:13px}
+.doccard .dno{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;
+  background:#182339;border:1px solid #2B3A59;color:var(--gold);font-weight:900;font-size:17px}
+.doccard .dmain{min-width:0}
+.doccard .dmain b{display:block;font-size:15.5px;font-weight:800;letter-spacing:-.01em}
+.doccard .dmain span{display:block;font-size:12.3px;color:var(--ink2);margin-top:2px;line-height:1.5;font-weight:600}
+.doccard .dmain i{display:block;font-style:normal;font-size:11.5px;color:var(--gold);font-weight:800;margin-top:6px}
+.doccard .dmain .btn{margin-top:9px;width:100%}
+.docchips{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px}
+.docchips button{min-height:36px;padding:0 10px;border-radius:999px;border:1px solid var(--line);
+  background:#101A2B;color:var(--ink2);font-size:12px;font-weight:800}
+.docchips button.on{background:rgba(217,180,91,.16);border-color:rgba(217,180,91,.5);color:var(--gold)}
+@media(min-width:960px){
+  .doclist{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+  .doccard{grid-template-columns:44px 1fr}
+  .doccard .dmain .btn{width:auto;min-width:170px;padding:0 18px}
+}
+
+/* 명단 편집 */
+.rrow{background:var(--night2);border:1px solid var(--line);border-radius:14px;padding:10px 11px;margin:0 0 8px}
+.rrow .rh{display:flex;align-items:center;gap:6px;margin-bottom:7px}
+.rrow .rno{font-family:var(--mono);font-size:11.5px;color:var(--gold);font-weight:800;min-width:20px}
+.rrow .rh input{flex:1;min-width:0;font-size:16px;font-weight:800}
+.rrow input,.rrow select{width:100%;border-radius:10px;border:1px solid var(--line);background:#0F1929;
+  color:var(--ink);padding:8px 10px;font-size:14.5px;min-height:44px}
+.rrow select{appearance:none}
+.rrow .rlab{display:block;font-size:10.5px;color:var(--muted);font-weight:700;margin:0 2px 3px}
+.rrow .rgrid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.rrow .rgrid .full{grid-column:1/-1}
+.mini{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:#101A2B;
+  color:var(--ink2);font-size:15px;font-weight:800;flex:0 0 auto;display:grid;place-items:center}
+.mini.del{color:#FFA8A2;border-color:rgba(255,139,132,.35)}
+.rgroup{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:16px 2px 8px}
+.rgroup b{font-size:14.5px;color:var(--gold);letter-spacing:.02em}
+.rgroup span{font-size:12px;color:var(--muted);font-weight:700}
+.pastebox{width:100%;min-height:180px;border-radius:12px;border:1px solid var(--line);background:#0A121F;
+  color:#E9E3D6;padding:11px;font-size:13.5px;line-height:1.6;font-family:var(--mono);resize:vertical}
+.pasteprev{font-size:12.5px;color:var(--ink2);font-weight:700;line-height:1.6;margin-top:8px}
+.pasteprev b{color:var(--gold)}
+.scwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:6px}
+.sctbl{border-collapse:collapse;width:100%;min-width:420px;font-size:12.5px}
+.sctbl th,.sctbl td{border-bottom:1px solid var(--line2);padding:5px 4px;text-align:center}
+.sctbl th{font-size:11px;color:var(--muted);font-weight:800}
+.sctbl td.nm{text-align:left;font-weight:700;min-width:74px}
+.sctbl input{width:46px;min-height:38px;border-radius:8px;border:1px solid var(--line);background:#0F1929;
+  color:var(--ink);text-align:center;font-size:14px;font-weight:700;padding:2px}
+.sctbl td.av{font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* ── 인쇄 미리보기 ──────────────────────────────────── */
+body.pvlock{overflow:hidden}
+#printroot{position:fixed;inset:0;z-index:150;display:none;flex-direction:column;background:#0B111C}
+#printroot.open{display:flex}
+.pv-bar{flex:0 0 auto;display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+  padding:9px 11px calc(9px + env(safe-area-inset-top));background:rgba(11,17,28,.98);
+  border-bottom:1px solid var(--line)}
+.pv-bar .pvttl{flex:1 1 120px;min-width:0}
+.pv-bar .pvttl b{display:block;font-size:14.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pv-bar .pvttl span{display:block;font-size:11px;color:var(--muted);font-weight:700}
+.pv-bar .btn{min-height:40px;padding:0 12px;font-size:13px;border-radius:11px}
+.pv-row{flex:1 1 100%;display:flex;gap:6px;align-items:center}
+.pv-row .btn{flex:0 0 auto}
+.pv-row .btn.primary{flex:1 1 auto}
+.pv-filters{flex:1 1 100%;display:flex;gap:5px;flex-wrap:wrap}
+.pv-filters button{min-height:34px;padding:0 10px;border-radius:999px;border:1px solid var(--line);
+  background:#101A2B;color:var(--ink2);font-size:11.5px;font-weight:800}
+.pv-filters button.on{background:rgba(217,180,91,.16);border-color:rgba(217,180,91,.5);color:var(--gold)}
+.pv-wrap{flex:1 1 auto;overflow:auto;-webkit-overflow-scrolling:touch;padding:12px 10px 26px;
+  display:flex;flex-direction:column;align-items:center;gap:14px}
+.pv-page{position:relative;overflow:hidden;background:#fff;box-shadow:0 10px 26px rgba(0,0,0,.5);flex:0 0 auto}
+.pv-inner{transform-origin:top left}
+.pv-note{font-size:11.5px;color:var(--muted);text-align:center;line-height:1.6;padding:0 8px 6px}
+
+/* A4 종이 (공통 인쇄 서체) */
+.paper{width:210mm;height:297mm;overflow:hidden;background:#fff;color:#141414;
+  padding:14mm 14mm 10mm;display:flex;flex-direction:column;position:relative;
+  font-family:"Nanum Myeongjo","Batang","바탕","Noto Serif KR",serif;
+  font-size:10.5pt;line-height:1.62;letter-spacing:-.01em;word-break:keep-all;
+  -webkit-print-color-adjust:exact;print-color-adjust:exact}
+.paper.land{width:297mm;height:210mm;padding:11mm 12mm 8mm}
+.paper p{margin:0}
+.pbody{flex:1 1 auto;min-height:0}
+.phead{display:flex;align-items:flex-end;justify-content:space-between;gap:8mm;
+  border-bottom:1.1pt solid #1A1A1A;padding-bottom:2.2mm;margin-bottom:4.5mm;flex:0 0 auto}
+.phead .org{font-family:var(--kr);font-size:7.6pt;font-weight:700;letter-spacing:.24em;color:#8A7546}
+.phead h1{font-size:15.5pt;font-weight:800;letter-spacing:-.02em;margin-top:.8mm;line-height:1.3}
+.phead .pm{font-family:var(--kr);font-size:7.6pt;color:#3A3A3A;text-align:right;line-height:1.5;white-space:nowrap}
+.pfoot{flex:0 0 auto;margin-top:4mm;border-top:.4pt solid #C7C2B4;padding-top:1.8mm;
+  display:flex;justify-content:space-between;gap:6mm;font-family:var(--kr);
+  font-size:7pt;color:#6B6B6B;letter-spacing:.02em}
+.ptitle{font-size:13pt;font-weight:800;text-align:center;letter-spacing:.34em;margin:1mm 0 5mm;text-indent:.34em}
+.ptitle.sm{font-size:10.5pt;letter-spacing:.06em;text-indent:0;text-align:left;
+  border-left:2.4pt solid #B79A55;padding-left:2.4mm;margin:0 0 2.6mm}
+.pnote{font-family:var(--kr);font-size:7.8pt;color:#5A5A5A;line-height:1.55;margin-top:2.4mm}
+.pp{font-size:10.2pt;line-height:1.95;text-indent:1em;margin:0 0 2.6mm;text-align:justify}
+.psign{text-align:right;margin-top:7mm;font-size:9.5pt;line-height:1.8}
+.psign b{font-weight:800}
+.pt{width:100%;border-collapse:collapse;font-size:9.2pt}
+.pt th,.pt td{border:.5pt solid #555;padding:1.4mm 1.3mm;vertical-align:middle;line-height:1.4}
+.pt th{background:#F1EDE2;font-family:var(--kr);font-size:8.2pt;font-weight:800;letter-spacing:.02em;text-align:center}
+.pt td.c{text-align:center}
+.pt tr.grp td{background:#F7F5EE;font-family:var(--kr);font-size:8pt;font-weight:800;letter-spacing:.12em}
+.pt td.k{font-family:var(--kr);font-size:8.4pt;font-weight:800;background:#FAF8F2;width:30mm}
+.pt.rows td{height:var(--row,auto)}
+.pol{font-size:9.2pt;line-height:1.85;padding-left:5mm;margin:1mm 0 0}
+.pol li{margin-bottom:.6mm}
+.lbl{font-family:var(--kr);font-size:8.4pt;font-weight:800;letter-spacing:.06em;color:#7A6A43;margin:7mm 0 2.2mm}
+
+/* 표지 */
+.paper.cover{align-items:center;justify-content:center;text-align:center;padding:20mm 18mm}
+.cframe{position:absolute;inset:7mm;border:1.4pt double #B79A55;pointer-events:none}
+.cframe:after{content:"";position:absolute;inset:2.4mm;border:.4pt solid #D8C79A}
+.cmark{color:#B79A55;margin-bottom:6mm}
+.cmark svg{width:13mm;height:13mm}
+.cover .corg{font-family:var(--kr);font-size:8.6pt;letter-spacing:.34em;color:#8A7546;font-weight:700;text-indent:.34em}
+.cover .cround{font-size:11pt;letter-spacing:.3em;color:#8A7546;margin-top:11mm;text-indent:.3em}
+.cover h1{font-size:26pt;line-height:1.32;font-weight:800;letter-spacing:-.02em;margin-top:2.5mm}
+.cover .cen{font-family:var(--kr);font-size:6.6pt;letter-spacing:.26em;color:#7A7A7A;margin-top:3mm}
+.cover .crule{width:32mm;border-top:1.1pt solid #B79A55;margin:8mm auto}
+.cover .cwhen{font-size:11.5pt}
+.cover .cwhere{font-family:var(--kr);font-size:9pt;color:#333;margin-top:2mm}
+.cover .cbot{position:absolute;left:0;right:0;bottom:15mm;font-family:var(--kr);font-size:8pt;color:#555;letter-spacing:.04em}
+
+/* 명찰 */
+.pbgrid{display:grid;grid-template-columns:repeat(2,88mm);grid-auto-rows:54mm;gap:3mm;
+  justify-content:center;align-content:start}
+.pbcell{border:.5pt dashed #A0A0A0;display:flex;flex-direction:column;padding:5mm 4mm 3mm;position:relative}
+.pbcell .clip{position:absolute;top:2mm;left:50%;margin-left:-3mm;width:6mm;height:6mm;
+  border:.5pt solid #BBB;border-radius:50%}
+.pbcell .brow{display:flex;justify-content:space-between;align-items:center;gap:2mm;margin-top:4mm}
+.pbcell .role{font-family:var(--kr);font-size:8pt;font-weight:800;letter-spacing:.1em;
+  border:.6pt solid #333;border-radius:1mm;padding:.4mm 1.6mm}
+.pbcell .ev{font-family:var(--kr);font-size:7pt;color:#666;letter-spacing:.04em}
+.pbcell .pbmid{margin:auto 0}
+.pbcell .bnm{font-size:21pt;font-weight:800;letter-spacing:.02em;margin-top:2.5mm;line-height:1.15}
+.pbcell .borg{font-family:var(--kr);font-size:8.6pt;color:#333;margin-top:1mm;line-height:1.4}
+.pbcell .bpoem{font-size:8.2pt;color:#555;margin-top:.6mm;line-height:1.4}
+.pbcell .bfoot{margin-top:auto;font-family:var(--kr);font-size:6.4pt;color:#8A8A8A;letter-spacing:.12em}
+
+/* 좌석번호 */
+.sgrid{display:grid;grid-template-columns:repeat(2,88mm);grid-auto-rows:112mm;gap:3mm;
+  justify-content:center;align-content:start}
+.seat{border:.5pt dashed #A0A0A0;position:relative;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center;padding:8mm 5mm}
+.seat .zone{font-family:var(--kr);font-size:8.2pt;font-weight:800;letter-spacing:.24em;color:#8A7546}
+.seat .num{font-size:50pt;line-height:1;font-weight:800;margin:2mm 0 1mm;font-variant-numeric:tabular-nums}
+.seat .nm{font-size:18pt;font-weight:800;letter-spacing:.02em;line-height:1.2}
+.seat .nm.big{font-size:27pt;margin:5mm 0 1mm}
+.seat .poem{font-size:8.6pt;color:#333;margin-top:2mm;line-height:1.45}
+.seat .org{font-family:var(--kr);font-size:7.8pt;color:#777;margin-top:.8mm}
+.seat .evb{font-family:var(--kr);font-size:6.8pt;color:#9A9A9A;letter-spacing:.1em;margin-top:2mm}
+.seat .fold{position:absolute;left:0;right:0;bottom:3.5mm;transform:rotate(180deg);
+  font-family:var(--kr);font-size:7pt;color:#B0B0B0;letter-spacing:.06em}
+
+/* 채점표 */
+.score-tbl{font-size:8.6pt}
+.score-tbl th{font-size:7.2pt;line-height:1.25;padding:1.2mm .6mm}
+.score-tbl td{height:var(--row,9.2mm);padding:.6mm;text-align:center}
+.score-tbl td.nm{font-weight:700;font-size:9pt}
+.score-tbl td.pm{font-size:8pt;line-height:1.3;text-align:left;padding-left:1.2mm}
+.shead{display:flex;justify-content:space-between;align-items:stretch;gap:4mm;
+  border:.6pt solid #555;padding:2.6mm 3mm;margin-bottom:3.6mm}
+.shead .l{font-size:9pt;line-height:1.7}
+.shead .l b{font-weight:800}
+.shead .r{font-family:var(--kr);font-size:7.6pt;color:#444;text-align:right;line-height:1.6;white-space:nowrap}
+.sheadd{font-size:8.4pt;color:#333;margin-bottom:2.4mm;line-height:1.6}
+.signrow{display:flex;align-items:flex-end;justify-content:flex-end;gap:5mm;margin-top:5mm;
+  font-family:var(--kr);font-size:8.6pt;color:#222}
+.signrow .line{width:46mm;border-bottom:.6pt solid #333;height:8mm}
+.signrow .dt{letter-spacing:.04em}
+
+/* 집계표 */
+.tally{font-size:8.4pt}
+.tally th{font-size:7pt;padding:1mm .5mm;line-height:1.2}
+.tally td{height:var(--row,6.2mm);padding:.4mm;text-align:center;line-height:1.2}
+.tally td.nm{font-weight:700;text-align:left;padding-left:1.2mm}
+.tally td.ex{color:#666}
+.tally td.pm{font-size:7.4pt;text-align:left;padding-left:1.2mm;line-height:1.25}
+.tally td.gr{font-weight:800}
+.tally tr.top td{background:#FAF6E8}
+.tallnote{font-family:var(--kr);font-size:7.2pt;color:#555;line-height:1.6;margin-top:2.4mm}
+
+/* 정관 */
+.chhead{text-align:center;margin:1mm 0 9mm}
+.chhead .corg{font-family:var(--kr);font-size:8.6pt;letter-spacing:.32em;color:#8A7546;font-weight:700}
+.chhead h1{font-size:30pt;font-weight:800;letter-spacing:.36em;text-indent:.36em;margin:3mm 0 0}
+.chhead .cdate{font-family:var(--kr);font-size:8.4pt;color:#444;text-align:right;margin-top:5mm;line-height:1.7;letter-spacing:.02em}
+.chp{font-size:10.6pt;font-weight:800;letter-spacing:.16em;margin:6mm 0 2.6mm;padding-bottom:1.2mm;
+  border-bottom:.6pt solid #B79A55;text-align:left}
+.pbody > .chp:first-child{margin-top:0}
+.cart{font-size:10.4pt;line-height:1.88;margin:0 0 1.5mm;text-align:left;text-indent:0}
+.cart .ano{font-weight:800;margin-right:.12em;letter-spacing:.01em}
+.cart.sub{margin-left:7mm;font-size:10.2pt;line-height:1.8}
+.sumtbl{width:100%;border-collapse:collapse;margin:12px 0 4px;font-size:13px}
+.sumtbl th,.sumtbl td{border-bottom:1px solid var(--line2);padding:7px 6px;text-align:left;vertical-align:top}
+.sumtbl th{width:64px;color:var(--gold);font-size:12px;font-weight:800;white-space:nowrap}
+.sumtbl td{color:var(--ink2);font-weight:600;line-height:1.5}
+.sumtbl td b{color:var(--ink)}
+
+/* 업무 표 보기 */
+.vrow{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:0 0 11px}
+.vseg{display:inline-flex;padding:3px;border-radius:999px;background:#0B1220;border:1px solid var(--line)}
+.vseg button{min-height:40px;padding:0 15px;border-radius:999px;color:var(--ink2);font-size:13px;font-weight:800}
+.vseg button.on{background:var(--gold);color:#20180A}
+.vnote{font-size:11.5px;color:var(--muted);font-weight:700}
+.ttable{background:var(--night2);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:0 0 4px}
+.trow{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:9px;align-items:center;
+  padding:8px 10px;border-top:1px solid var(--line2)}
+.trow:first-child{border-top:0}
+.tick{width:34px;height:34px;border-radius:9px;border:1.6px solid #40527A;background:#0F1929;
+  color:transparent;display:grid;place-items:center;padding:0}
+.tick svg{width:18px;height:18px}
+.trow.done .tick{background:rgba(95,211,160,.16);border-color:rgba(95,211,160,.72);color:#7FE3BB}
+.tmain{min-width:0;text-align:left;display:block;padding:2px 0;min-height:40px}
+.tname{display:block;font-size:13.8px;font-weight:800;line-height:1.35;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+.trow.done .tname{color:var(--muted);text-decoration:line-through;text-decoration-color:rgba(140,153,174,.7)}
+.tmeta{display:block;font-size:11px;color:var(--muted);font-weight:700;margin-top:1px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tcode{font-family:var(--mono);font-size:10.5px;color:var(--gold);font-weight:800;margin-right:5px}
+.tend{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.dday2{font-size:10.8px;font-weight:800;padding:3px 7px;border-radius:999px;white-space:nowrap;
+  border:1px solid transparent;font-variant-numeric:tabular-nums}
+.dday2.done{color:#7FE3BB;background:rgba(95,211,160,.14);border-color:rgba(95,211,160,.35)}
+.dday2.late{color:#FFA8A2;background:rgba(255,139,132,.14);border-color:rgba(255,139,132,.38)}
+.dday2.hot{color:#FFD08A;background:rgba(240,180,94,.16);border-color:rgba(240,180,94,.42)}
+.dday2.soon{color:#F5C87E;background:rgba(240,180,94,.10);border-color:rgba(240,180,94,.28)}
+.dday2.norm{color:var(--ink2);background:rgba(140,153,174,.12);border-color:var(--line)}
+.dday2.none{color:var(--muted);background:transparent;border:1px dashed var(--line)}
+.tcopy{min-height:34px;padding:0 9px;border-radius:9px;border:1px solid var(--line);
+  background:#101A2B;color:var(--ink2);font-size:11.5px;font-weight:800}
+@media(min-width:960px){
+  .ttable{display:flex;flex-direction:column}
+  .trow{padding:9px 14px}
+  .tname{font-size:14.5px}
+  .tmeta{font-size:11.5px}
+}
+
+@media(max-width:520px){
+  .pv-bar .btn{padding:0 10px;font-size:12.5px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ── 인쇄 ───────────────────────────────────────────── */
+@media print{
+  html,body{background:#fff!important;margin:0!important;padding:0!important}
+  .app,.sheet,.onboard,.toast,.pv-bar,noscript{display:none!important}
+  #printroot{position:static!important;display:block!important;background:#fff!important;
+    overflow:visible!important;inset:auto!important;height:auto!important}
+  .pv-wrap{display:block!important;padding:0!important;gap:0!important;overflow:visible!important}
+  .pv-note{display:none!important}
+  .pv-page{width:auto!important;height:auto!important;overflow:visible!important;
+    box-shadow:none!important;margin:0!important;background:#fff!important}
+  .pv-inner{transform:none!important}
+  .paper{width:210mm!important;height:297mm!important;box-shadow:none!important;margin:0!important;
+    break-after:page;page-break-after:always;break-inside:avoid}
+  .paper.land{width:297mm!important;height:210mm!important}
+  .paper:last-of-type{break-after:auto;page-break-after:auto}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="rail" id="rail" aria-label="주 메뉴"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="view" id="view" tabindex="-1"></main>
+    <nav class="tabbar" id="tabbar" aria-label="하단 메뉴"></nav>
+  </div>
+</div>
+
+<div class="sheet" id="sheet" aria-hidden="true">
+  <div class="backdrop" data-act="close-sheet"></div>
+  <div class="panel" id="panel" role="dialog" aria-modal="true" aria-label="상세"></div>
+</div>
+
+<div class="onboard" id="onboard" aria-hidden="true"></div>
+<div id="printroot" aria-hidden="true" aria-label="인쇄 미리보기"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<noscript><p style="padding:20px">이 앱은 자바스크립트가 필요합니다.</p></noscript>
+
+<script>
+(function(){
+"use strict";
+
+/* ── 데이터 ─────────────────────────────────────────── */
+var TASKS = [{"id":"P0-01","ph":0,"title":"대회 기본정보 입력","ai":"설계","person":"회장님","dueOff":-90,"out":"입력 폼 + 검증(날짜·정원·1·2부)","goal":"대회명·일시·장소·정원·예비·참가비·1·2부 저장"},{"id":"P0-02","ph":0,"title":"지난 회차 템플릿 복제","ai":"설계","person":"회장님","dueOff":-88,"out":"\"제16회 → 제17회\" 원클릭 복제(업무 73건·인쇄물 17종·담당자 승계)","goal":"새 대회 생성, 업무 73건 자동 배치"},{"id":"P0-03","ph":0,"title":"예산안 초안","ai":"설계","person":"회장님","dueOff":-86,"out":"항목별 예산표(대관·인쇄·식사·꽃·문구·기타) + 전년 대비","goal":"예산표 확정(참가비 0원 전제)"},{"id":"P0-04","ph":0,"title":"대회 캘린더 등록","ai":"설계","person":"연지","dueOff":-84,"out":"ICS 파일 + 구글 캘린더 등록 문구","goal":"캘린더에 대회일·주요 마감 등록"},{"id":"P0-05","ph":0,"title":"담당자 명부 등록","ai":"설계","person":"회장님","dueOff":-82,"out":"담당자 카드 9종(이름·역할·연락처·맡은 업무 수)","goal":"유진·김정희 샘·김이겸 샘·벤허·심사위원·도우미 등 입력"},{"id":"P0-06","ph":0,"title":"대회 표기·브랜드 확정","ai":"설계","person":"회장님","dueOff":-80,"out":"현수막·상장에 들어갈 공식 명칭 표기안","goal":"\"제17회 ○○ 전국시낭송대회\" 표기 확정"},{"id":"P0-07","ph":0,"title":"주최·주관·후원 정리","ai":"설계","person":"회장님","dueOff":-78,"out":"인쇄물 하단에 들어갈 기관 표기","goal":"표기 순서·명칭 확정"},{"id":"P1-01","ph":1,"title":"행사장 대관 신청","ai":"터","person":"유진","dueOff":-60,"out":"대관 신청서 초안(일시·인원·용도·장비) + 제출 체크","goal":"접수증 확보"},{"id":"P1-02","ph":1,"title":"대관료 납부","ai":"터","person":"유진","dueOff":-58,"out":"납부 일정 알림 + 증빙 보관함","goal":"영수증 앱에 첨부"},{"id":"P1-03","ph":1,"title":"시설 사전 답사","ai":"터","person":"유진","dueOff":-56,"out":"답사 체크리스트 18항(전원·마이크·조명·좌석수·주차·화장실·엘리베이터·대기실·하역)","goal":"미비 항목 0 또는 대안 확정"},{"id":"P1-04","ph":1,"title":"사회자 섭외","ai":"잇","person":"김정희 샘","dueOff":-50,"out":"섭외 문자·전화 스크립트 + 확정 회신 기록","goal":"확정 회신 저장"},{"id":"P1-05","ph":1,"title":"심사위원 섭외","ai":"잇","person":"회장님","dueOff":-48,"out":"위원 5인 섭외표(성함·소속·연락처·확정 여부) + 심사위원장 지정","goal":"5인 확정 + 위원장 지정"},{"id":"P1-06","ph":1,"title":"초대연주(가) 섭외","ai":"잇","person":"회장님","dueOff":-45,"out":"초청 문안 + 연주 곡목·소요시간 요청서","goal":"연주자·곡목 확정"},{"id":"P1-07","ph":1,"title":"초대시낭송자 섭외","ai":"잇","person":"회장님","dueOff":-44,"out":"초청 문안 + 낭송시 지정 요청","goal":"낭송자·작품 확정"},{"id":"P1-08","ph":1,"title":"축사 내빈 섭외","ai":"잇","person":"회장님","dueOff":-43,"out":"축사 요청 문안 + 소요시간(3분) 안내","goal":"내빈 확정"},{"id":"P1-09","ph":1,"title":"시나리오(대본) 초안","ai":"잇","person":"김정희 샘","dueOff":-40,"out":"1부·2부 대본 자동 조립(아래 §9.0 대본 구성)","goal":"대본 v1 저장"},{"id":"P1-10","ph":1,"title":"섭외 확정 통보","ai":"잇","person":"회장님","dueOff":-38,"out":"초청장·확정 안내 문자 5종","goal":"5명 회신 완료"},{"id":"P1-11","ph":1,"title":"저녁식사 예약","ai":"살림","person":"회장님","dueOff":-35,"out":"식당 후보·인원 산정(참가자+가족+내빈) + 예약 문의 문안","goal":"추어탕집 예약 확정"},{"id":"P1-12","ph":1,"title":"홍보 계획","ai":"설계","person":"회장님","dueOff":-34,"out":"공고 일정표 + 게시 채널 목록(블로그·밴드·문자)","goal":"공고일 확정"},{"id":"P2-01","ph":2,"title":"모집 공고문","ai":"받","person":"회장님","dueOff":-30,"out":"공고문 초안(일시·장소·자격·참가비 없음·신청 방법·마감)","goal":"공고 게시"},{"id":"P2-02","ph":2,"title":"참가 신청 접수","ai":"받","person":"사무국","dueOff":-28,"out":"신청 폼(이름·연락처·낭송시 제목·시인·소속) + 접수 대장","goal":"신청 30명 이상"},{"id":"P2-03","ph":2,"title":"참가자 명단 확정","ai":"받","person":"회장님","dueOff":-26,"out":"확정 25명 + 예비 5명 대기열(접수 순번 자동)","goal":"명단 확정 저장"},{"id":"P2-04","ph":2,"title":"낭송시 원문 취합","ai":"받","person":"회장님","dueOff":-24,"out":"원문 25편 수집표 + 저작권 확인 표시(시인 사후 70년)","goal":"25편 원문 확보"},{"id":"P2-05","ph":2,"title":"음원(배음) 수집","ai":"받","person":"회장님","dueOff":-22,"out":"음원 파일 목록·파일명 규칙(`No_이름_곡명.mp3`)·USB 정리표","goal":"25곡 확보"},{"id":"P2-06","ph":2,"title":"촬영 동의","ai":"받","person":"회장님","dueOff":-20,"out":"초상권·촬영 동의 문구 + 동의 명부","goal":"동의 25명"},{"id":"P2-07","ph":2,"title":"참가 안내 문자","ai":"받","person":"회장님","dueOff":-18,"out":"안내 문자 3종(확정·장소·당일 유의)","goal":"발송 완료"},{"id":"P2-08","ph":2,"title":"참가자 현황표","ai":"받","person":"자동","dueOff":-16,"out":"현황표(번호·이름·소속·작품·시인·음원 유무·동의)","goal":"표 확정"},{"id":"P2-09","ph":2,"title":"예비자 관리","ai":"받","person":"회장님","dueOff":-15,"out":"결원 발생 시 자동 승계 안내문","goal":"최종 인원 확정"},{"id":"P3-01","ph":3,"title":"순서지 제작","ai":"찍","person":"벤허","dueOff":-14,"out":"순서지 자동 조립(표지·인사말·1부 순서·2부·참가자 25명·심사위원·오시는 길)","goal":"교정본 승인 → 인쇄"},{"id":"P3-02","ph":3,"title":"현수막·배너","ai":"찍","person":"벤허","dueOff":-13,"out":"현수막 문안 시안 + 규격(6m×0.9m 등) + 발주서","goal":"시안 승인 → 납품"},{"id":"P3-03","ph":3,"title":"상장 겉지·속지","ai":"찍","person":"벤허","dueOff":-13,"out":"상장 2종(겉지·속지) 시안 + 등급별 수량표","goal":"시안 승인 → 인쇄"},{"id":"P3-04","ph":3,"title":"상장 발급대장","ai":"셈","person":"자동","dueOff":-12,"out":"발급대장 양식(연번·성명·등급·발급일·서명)","goal":"양식 확정"},{"id":"P3-05","ph":3,"title":"심사위원 명판·참가자 명판","ai":"찍","person":"벤허","dueOff":-12,"out":"명판 시트(위원 5 + 참가자 25), 절취선 포함","goal":"인쇄·절취 완료"},{"id":"P3-06","ph":3,"title":"명찰·좌석번호판","ai":"찍","person":"자동","dueOff":-11,"out":"명찰 시트(라벨 90×54) + 좌석번호 스티커 시트","goal":"25매 출력"},{"id":"P3-07","ph":3,"title":"심사기준표","ai":"셈","person":"심사위원장","dueOff":-10,"out":"기준표(5항목×20점) + 배점 설명문","goal":"기준표 확정"},{"id":"P3-08","ph":3,"title":"채점표·집계표","ai":"셈","person":"자동","dueOff":-10,"out":"위원별 채점표 5부 + 위원장용 집계표 + 본심 집계자료","goal":"5부 출력"},{"id":"P3-09","ph":3,"title":"안내 표지판·무대 표기","ai":"찍","person":"자동","dueOff":-9,"out":"내부·외부 표지판 6종 + 무대 설치용 대회 표기 + 보면대 부착 표기","goal":"출력·부착 완료"},{"id":"P3-10","ph":3,"title":"안내서 3종","ai":"찍","person":"자동","dueOff":-8,"out":"참가자용·심사위원용·도우미용 안내서(A4 1장)","goal":"3종 출력"},{"id":"P3-11","ph":3,"title":"방명록·정관","ai":"찍","person":"자동","dueOff":-7,"out":"방명록 표지·내지, 단체 정관 비치본","goal":"준비 완료"},{"id":"P3-12","ph":3,"title":"낭송시 원문 인쇄본","ai":"찍","person":"벤허","dueOff":-6,"out":"참가자 배포용 원문 묶음(회장님 확인 후)","goal":"25부"},{"id":"P3-13","ph":3,"title":"인쇄물 수령·검수","ai":"찍","person":"회장님","dueOff":-4,"out":"수령 체크리스트 17종 + 오탈자 대조(이름·작품명)","goal":"17종 전량 검수"},{"id":"P4-01","ph":4,"title":"무대 장비 체크","ai":"울","person":"무대 담당","dueOff":-3,"out":"장비 체크리스트 13종(음향·마이크·보면대·조명·캠코더·태극기·전기선·컴퓨터·기타·테이블·수건)","goal":"전량 준비"},{"id":"P4-02","ph":4,"title":"배경음악 큐시트","ai":"울","person":"무대 담당","dueOff":-3,"out":"순서별 큐시트(입장·낭송·시상·퇴장) + 음원 번호","goal":"큐시트 확정"},{"id":"P4-03","ph":4,"title":"음원 담기·백업","ai":"울","person":"무대 담당","dueOff":-2,"out":"USB 2개 + 블루투스 스피커 재생 목록 + 예비 파일","goal":"3중 백업"},{"id":"P4-04","ph":4,"title":"소품 준비","ai":"살림","person":"회장님","dueOff":-2,"out":"원형 테이블·테이블보·꽃병·수건·꽃 장식 수량표","goal":"준비 완료"},{"id":"P4-05","ph":4,"title":"심사위원 문구 키트","ai":"살림","person":"자동","dueOff":-2,"out":"위원 5인 키트(연필·볼펜·지우개·붓펜) 봉투 라벨","goal":"5봉 완성"},{"id":"P4-06","ph":4,"title":"코사지·꽃다발 주문","ai":"살림","person":"회장님","dueOff":-2,"out":"수량표(수상자+내빈+연주자) + 주문 문안","goal":"주문 확정"},{"id":"P4-07","ph":4,"title":"시화전 이젤","ai":"살림","person":"회장님","dueOff":-1,"out":"작품 수·이젤 배치도 + 작품 라벨","goal":"배치도 확정"},{"id":"P4-08","ph":4,"title":"다과·음료","ai":"살림","person":"회장님","dueOff":-1,"out":"수량 산정표(참가자+가족+내빈) + 구매 목록","goal":"구매 완료"},{"id":"P4-09","ph":4,"title":"상장 직인 날인","ai":"살림","person":"회장님","dueOff":-1,"out":"날인 위치 가이드 + 날인 수량 확인","goal":"날인 완료"},{"id":"P4-10","ph":4,"title":"소모품 키트","ai":"살림","person":"자동","dueOff":-1,"out":"테이프류·좌석번호 스티커·사인펜 등 키트 목록","goal":"키트 완성"},{"id":"P4-11","ph":4,"title":"도우미 배정표","ai":"살림","person":"회장님","dueOff":-1,"out":"역할 8개(접수·좌석·무대·음향·사진·이름표 회수·안내·다과) 배정표","goal":"배정 확정"},{"id":"P4-12","ph":4,"title":"당일 타임테이블","ai":"살림","person":"자동","dueOff":-1,"out":"분 단위 타임테이블(09:00 세팅 ~ 18:00 정리)","goal":"타임테이블 확정"},{"id":"P4-13","ph":4,"title":"운반 계획","ai":"살림","person":"회장님","dueOff":-1,"out":"차량·짐 목록(박스 5개 단위)·하역 시간","goal":"운반 확정"},{"id":"P5-01","ph":5,"title":"현장 세팅","ai":"살림","person":"도우미","dueOff":0,"out":"세팅 체크 순서(무대→음향→접수대→다과→표지판)","goal":"리허설 통과"},{"id":"P5-02","ph":5,"title":"참가자 접수·출석","ai":"살림","person":"도우미","dueOff":0,"out":"출석 체크 화면(확인 명부) + 결원 즉시 표시","goal":"25명 확인"},{"id":"P5-03","ph":5,"title":"좌석번호 부착·이름표 배부","ai":"살림","person":"도우미","dueOff":0,"out":"좌석 배치도 + 이름표 발급 목록","goal":"좌석·이름표 완료"},{"id":"P5-04","ph":5,"title":"1부 개회·진행","ai":"잇","person":"사회자","dueOff":0,"out":"진행 화면(현재 순서·다음 순서·큐 사인)","goal":"1부 종료"},{"id":"P5-05","ph":5,"title":"심사 채점 입력","ai":"셈","person":"심사위원","dueOff":0,"out":"위원별 점수 입력 → 제외·평균·순위 자동(§10)","goal":"전원 입력 완료"},{"id":"P5-06","ph":5,"title":"최종 순위 확정","ai":"셈","person":"심사위원장","dueOff":0,"out":"순위표 + 위원장 확인 서명란","goal":"서명 완료"},{"id":"P5-07","ph":5,"title":"상장 출력·발급대장","ai":"셈","person":"인쇄 담당","dueOff":0,"out":"상장(이름·등급 삽입) 출력 + 발급대장 자동 기록","goal":"수상자 전원 출력·기록(11·13매)"},{"id":"P5-08","ph":5,"title":"2부 시상식","ai":"셈","person":"사회자·사진","dueOff":0,"out":"시상 순서·호명 대본 + 기념촬영 순서","goal":"시상 종료"},{"id":"P5-09","ph":5,"title":"이름표·명찰 회수","ai":"살림","person":"도우미","dueOff":0,"out":"회수 체크(반납 여부)","goal":"회수 완료"},{"id":"P5-10","ph":5,"title":"저녁식사 이동·정산","ai":"살림","person":"회장님","dueOff":0,"out":"식당 이동 안내 + 참석 인원 확정","goal":"식사 종료"},{"id":"P5-11","ph":5,"title":"현장 사진·영상 백업","ai":"울","person":"사진 담당","dueOff":0,"out":"촬영 목록 + 백업 폴더 규칙","goal":"백업 완료"},{"id":"P6-01","ph":6,"title":"결과 공지","ai":"셈","person":"회장님","dueOff":1,"out":"수상자 명단 공지문 + 블로그 글 초안","goal":"공지 발행"},{"id":"P6-02","ph":6,"title":"상장 발급대장 확정","ai":"셈","person":"회장님","dueOff":2,"out":"대장 최종본(PDF) + 보관 위치 표시","goal":"보관 완료"},{"id":"P6-03","ph":6,"title":"정산서","ai":"살림","person":"회장님","dueOff":3,"out":"지출·수입 정산표(예산 대비 실적)","goal":"정산 확정"},{"id":"P6-04","ph":6,"title":"사진·영상 아카이빙","ai":"살림","person":"연지","dueOff":4,"out":"드라이브 폴더 구조(`2026/제16회/01_무대` …) + 파일명 규칙","goal":"업로드 완료"},{"id":"P6-05","ph":6,"title":"회고 메모","ai":"대장","person":"회장님","dueOff":5,"out":"개선점 3~5개 기록 틀(잘된 것·아쉬운 것·다음에 바꿀 것)","goal":"회고 저장"},{"id":"P6-06","ph":6,"title":"다음 회차 템플릿 저장","ai":"대장","person":"자동","dueOff":6,"out":"개선점을 반영한 템플릿 v2 저장","goal":"템플릿 저장"},{"id":"P6-07","ph":6,"title":"참가자 감사 문자","ai":"대장","person":"회장님","dueOff":7,"out":"감사 문자 3종(수상자·참가자·내빈)","goal":"발송 완료"},{"id":"P6-08","ph":6,"title":"개인정보 파기","ai":"대장","person":"자동","dueOff":90,"out":"90일 뒤 명단·연락처 파기 예약(D6)","goal":"파기 예약 등록"}];
+
+var PHASES = [
+  {n:0,name:"대회 생성",short:"생성",range:"D-90"},
+  {n:1,name:"기획·대관·섭외",short:"기획",range:"D-60~-30"},
+  {n:2,name:"모집·접수",short:"접수",range:"D-30~-14"},
+  {n:3,name:"인쇄·문서",short:"인쇄",range:"D-14~-3"},
+  {n:4,name:"물품·세팅",short:"세팅",range:"D-3~-1"},
+  {n:5,name:"당일 운영",short:"당일",range:"D-Day"},
+  {n:6,name:"정산·보관",short:"정산",range:"D+1~+7"}
+];
+
+var AIS = {
+  "대장":{g:"指",role:"총괄·검수"},
+  "설계":{g:"設",role:"기획·일정·예산"},
+  "터":{g:"基",role:"대관·시설"},
+  "잇":{g:"連",role:"섭외·대본"},
+  "받":{g:"受",role:"참가·접수"},
+  "찍":{g:"印",role:"인쇄·문서"},
+  "셈":{g:"算",role:"심사·시상"},
+  "울":{g:"音",role:"무대·음향"},
+  "살림":{g:"備",role:"현장·물품·식사"}
+};
+var AI_ORDER = ["대장","설계","터","잇","받","찍","셈","울","살림"];
+
+var PEOPLE = {
+  "회장님":"최종 결정·승인",
+  "유진":"대관 담당",
+  "김정희 샘":"시나리오·사회자",
+  "김이겸 샘":"진행(사회)",
+  "벤허":"인쇄 업체",
+  "심사위원장":"심사 총괄",
+  "심사위원":"채점",
+  "무대 담당":"음향·조명·영상",
+  "도우미":"접수·좌석·안내",
+  "식당":"저녁식사",
+  "사무국":"접수 지원",
+  "연지":"연동(캘린더)",
+  "자동":"앱이 자동 처리"
+};
+
+var CONTESTS = {
+  "SR16":{id:"SR16",round:16,name:"제16회 수원화성 전국시낭송대회",short:"제16회 수원화성",
+    venue:"상상캠퍼스 교육1964 컨퍼런스홀",date:"2026-11-08",tentative:false,kind:"기록",
+    preset:{"대상":1,"금상":1,"은상":2,"동상":3,"장려상":4}},
+  "SR6":{id:"SR6",round:6,name:"제6회 시니어 전국시낭송대회",short:"제6회 시니어",
+    venue:"경기상상캠퍼스 교육1964 컨퍼런스홀",addr:"경기도 수원시 권선구 서둔로 166",date:"2026-12-12",tentative:false,kind:"진행",
+    preset:{"대상":3,"금상":1,"은상":2,"동상":3,"장려상":4}}
+};
+var GRADE_ORDER = ["대상","금상","은상","동상","장려상"];
+var GRADE_SHORT = {"대상":"대상","금상":"금상","은상":"은상","동상":"동상","장려상":"장려"};
+
+var TABS = [
+  {k:"home",label:"지휘실",ic:"home"},
+  {k:"board",label:"업무",ic:"grid"},
+  {k:"docs",label:"문서함",ic:"doc"},
+  {k:"team",label:"담당",ic:"users"},
+  {k:"settings",label:"설정",ic:"gear"}
+];
+
+var ST = {
+  wait:{label:"대기",cls:"st-wait"},
+  prog:{label:"진행",cls:"st-prog"},
+  reply:{label:"회신 대기",cls:"st-reply"},
+  done:{label:"완료",cls:"st-done"},
+  dec:{label:"결정 대기",cls:"st-dec"}
+};
+var CYCLE = {wait:"prog",prog:"reply",reply:"done",done:"wait",dec:"prog"};
+
+/* ── 상태 ───────────────────────────────────────────── */
+var LS_KEY = "sr.b1.v1";
+var TODAY = (function(){var d=new Date();d.setHours(0,0,0,0);return d;})();
+
+/* ── B2 문서함 · 기본 예시 명단 ────────────────────────
+   실제 명단을 받기 전까지 쓰는 예시입니다(seed:true → 문서에 ‘예시’ 표시).
+   한 번이라도 고치면 seed가 꺼져 예시 표시가 사라집니다. */
+var ROSTER_SEED = {
+  "SR6":{
+    participants:[
+      ["김영자","수원","진달래꽃","김소월"],["박순임","화성","서시","윤동주"],
+      ["이정숙","수원","모란이 피기까지는","김영랑"],["최명자","오산","향수","정지용"],
+      ["한복순","수원","청포도","이육사"],["윤말순","화성","별 헤는 밤","윤동주"],
+      ["장기순","평택","님의 침묵","한용운"],["오금례","수원","유리창","정지용"],
+      ["서정임","용인","산유화","김소월"],["임화자","화성","절정","이육사"],
+      ["강순녀","수원","자화상","윤동주"],["조말자","안양","돌담에 속삭이는 햇발","김영랑"],
+      ["배영희","수원","나룻배와 행인","한용운"],["문정자","화성","초혼","김소월"],
+      ["신복례","수원","고향","정지용"],["유재순","오산","오우가","윤선도"],
+      ["권오순","수원","태산이 높다 하되","양사언"],["황금자","화성","청산도 절로절로","작자 미상"]
+    ],
+    judges:[
+      ["이정자","수원시낭송가협회 부회장","심사위원장"],["박선영","한국시낭송학회 이사","심사위원"],
+      ["최명희","시인","심사위원"],["정경숙","전국시낭송대회 대상 수상자","심사위원"],
+      ["한미라","수원대학교 겸임교수","심사위원"]
+    ],
+    guests:[
+      ["김도현","수원시의회 의장"],["이순아","경기도시낭송가연합회 회장"],["박정호","상상캠퍼스 교육1964 대표"]
+    ],
+    staff:[
+      ["김이겸","진행(사회)"],["김정희","시나리오"],["유진","대관·시설"],["서지영","접수·안내"]
+    ]
+  },
+  "SR16":{
+    participants:[
+      ["강민서","수원","진달래꽃","김소월"],["고은별","화성","서시","윤동주"],
+      ["김나연","수원","향수","정지용"],["김도윤","오산","청포도","이육사"],
+      ["김서현","화성","모란이 피기까지는","김영랑"],["김예린","수원","별 헤는 밤","윤동주"],
+      ["김하준","용인","절정","이육사"],["문지우","수원","유리창","정지용"],
+      ["박서연","화성","산유화","김소월"],["박준호","평택","님의 침묵","한용운"],
+      ["배수아","수원","자화상","윤동주"],["서지호","화성","나룻배와 행인","한용운"],
+      ["신유진","수원","돌담에 속삭이는 햇발","김영랑"],["안소율","오산","초혼","김소월"],
+      ["오하람","수원","고향","정지용"],["유가온","화성","오우가","윤선도"],
+      ["윤채원","수원","태산이 높다 하되","양사언"],["이도경","화성","청산도 절로절로","작자 미상"],
+      ["이서율","수원","광야","이육사"],["임하늘","화성","또 다른 고향","윤동주"],
+      ["장민준","수원","가는 길","김소월"],["정다은","오산","복종","한용운"],
+      ["조은결","수원","파밭가에서","김영랑"],["차유나","화성","장수산 1","정지용"],
+      ["한지안","수원","접동새","김소월"]
+    ],
+    judges:[
+      ["강명숙","전국시낭송대회 심사위원장","심사위원장"],["노인숙","시인","심사위원"],
+      ["민경애","시낭송 지도강사","심사위원"],["백현주","문학평론가","심사위원"],
+      ["서혜란","성악가","심사위원"]
+    ],
+    guests:[
+      ["김도현","수원시의회 의장"],["이순아","경기도시낭송가연합회 회장"],["최영수","화성시문화재단 이사"]
+    ],
+    staff:[
+      ["김이겸","진행(사회)"],["김정희","시나리오"],["유진","대관·시설"],["서지영","접수·안내"]
+    ]
+  }
+};
+
+
+/* ── B2 · 수원시낭송가협회 정관 (원문 기본 탑재) ──────────
+   사용자가 올린 정관 사진(2011. 8. 3 제정 / 2017. 1. 25 개정)의
+   원문을 사진에 적힌 그대로 옮겨 넣었습니다. 제10조·제11조의 ‘원장·부원장’ 표기는
+   사용자 지시(2026-12-09 “원장 표기는 회장으로 통일해”)에 따라 제7조와 같이
+   ‘회장·부회장’으로 통일했습니다. */
+var CHARTER = {
+  title:"수원시낭송가협회 정관",
+  enacted:"2011. 8. 3 제정",
+  amended:"2017. 1. 25 개정",
+  chapters:[
+    {name:"제1장 총칙", arts:[
+      {no:"제1조", t:"(명칭)", lines:["본 회의 명칭은 수원시낭송가협회라 한다."]},
+      {no:"제2조", t:"(소재지)", lines:["본 회의 본부 사무소는 수원시에 두나, 불가피할 경우에는 소재지를 변경할 수 있다."]},
+      {no:"제3조", t:"(목적)", lines:["본회는 시낭송 예술문화의 발전과 시낭송가 권익 옹호와 후진 양성에 앞장서며 회원 상호간의 친목을 도모함을 목적으로 한다."]}
+    ]},
+    {name:"제2장 회원", arts:[
+      {no:"제4조", t:"(정회원, 특별회원, 준회원)", lines:[
+        "1) 시낭송에 관심이 있거나 시낭송에 재능이 있는 자로 본 협회에서 정회원으로 활동할 뜻이 있는 자는 회원가입신청서를 제출하여 협회의 승인을 받은 후 회비 납부 등 회원의 의무를 이행한 뒤부터 그 자격을 인정한다. 정회원은 정기공연이나 행사에서의 공연활동에 우선권을 준다.",
+        "2) 시낭송 외의 전문성을 갖추고 협회에 공헌을 할 수 있는 자로 회비를 납부하지 않는 특별회원을 둘 수 있다.",
+        "3) 준회원은 월 정기시낭송회에 참석하는 달에만 회비를 납부하며 협회의 정기공연이나 기타행사에서 우선권이 부여되지 않는다."
+      ]},
+      {no:"제5조", t:"(탈퇴)", lines:["입회 후 본인에게 합당한 탈퇴 사유가 있거나 회원으로서의 결격사유가 발생 되었을 시 탈퇴할 수 있다. 이때 이미 납부한 회비는 반환하지 않는다."]},
+      {no:"제6조", t:"(권리와 의무)", lines:["본 회의 회원은 회칙을 준수하여야 하며, 회의 및 각종 행사에 적극적으로 참여하거나 후원하여야 한다."]},
+      {no:"제7조", t:"(임원)", lines:["본 회의 운영을 위하여 다음의 임원을 둔다.",
+        "1) 회장 1인","2) 감사 1-2인","3) 부회장 1-3인","4) 사무국장 1인","5) 재무국장 1인","6) 이사 3-5인","7) 고문, 자문위원 약간 명",
+        "8) 본회를 운영함에 있어 문화행사, 공연, 시낭송아카데미 운영 등에 필요한 조직을 회장단이 구성하여 활용할 수 있다."]},
+      {no:"제8조", t:"(조직)", lines:["본 회의 조직 구성은 진행사업에 따라 개편성 할 수 있다."]},
+      {no:"제9조", t:"(임원의 임기)", lines:["임기는 2년으로 하되 연임할 수 있으며, 보궐에 의해 선출된 임원은 전임자의 잔여기간으로 한다."]},
+      {no:"제10조", t:"(임원 선출)", lines:["회장과 감사는 정기 총회에서 선출하며 부회장, 이사, 고문, 사무국장, 재무국장 등은 회장이 선임한다."]},
+      {no:"제11조", t:"(임원의 활동)", lines:["회장은 본회를 대표하고 각 임원들은 본회가 요구하는 업무를 분담한다."]},
+      {no:"제12조", t:"(의결 정족수)", lines:["본 회의 중요한 의결 사항은 회원 과반수의 출석과 출석회원 과반수의 찬성으로 의결한다."]}
+    ]},
+    {name:"제3장 사업 및 활동", arts:[
+      {no:"제13조", t:"(활동)", lines:["본회는 다음과 같은 활동을 한다.",
+        "1) 정기 시낭송회","2) 시낭송 아카데미 운영","3) 시낭송대회, 문화행사의 개최 및 참여"]}
+    ]},
+    {name:"제4장 회의 및 재정", arts:[
+      {no:"제14조", t:"(회의)", lines:["본 회는 총회, 월례회, 임시회를 하기로 한다.",
+        "1) 총회는 매년 1월에 갖는다.",
+        "2) 월례회는 매월 넷째 주 월요일에 실시함을 원칙으로 하며 상황에 따라 날짜, 시간, 장소 등을 변경할 수 있다.",
+        "3) 임시회는 회원 3분의 1 이상의 요구 시 소집할 수 있다."]},
+      {no:"제15조", t:"(재정)", lines:["본 회의 재정은 입회비, 연회비, 월회비, 보조금, 후원금 등으로 충당한다.",
+        "1) 회비는 입회비 3만원과 연회비 5만원으로 한다. 단 연회비는 회기 중간에 입회할 경우 잔여월당 5천원으로 계산한다.",
+        "2) 월례회비는 출석회원에 한하여 당일 식비 등 필요경비를 납부한다.",
+        "3) 본회가 주최하는 행사를 추진하는데 필요한 비용을 임원회의에서 결정, 전체 회원이 부담할 수 있다."]},
+      {no:"제16조", t:"(회계감사)", lines:["본 회의 회계감사는 사업 및 예산 집행 등에 관한 사항을 정기총회에 서면으로 보고한다."]}
+    ]}
+  ],
+  addendum:{name:"부칙", arts:[
+    {no:"제1조", t:"(시행일)", lines:["본 정관은 2015년 1월 2일부터 효력을 발생한다."]},
+    {no:"제2조", t:"(통상관례)", lines:["본 정관에 명시되지 않은 사항은 통상 관례에 따른다."]}
+  ]}
+};
+var CHARTER_SUMMARY = [
+  ["명칭","수원시낭송가협회 (제1조)"],
+  ["소재지","수원시 — 불가피하면 변경 가능 (제2조)"],
+  ["목적","시낭송 예술문화 발전, 시낭송가 권익 옹호, 후진 양성, 회원 친목 (제3조)"],
+  ["회원","정회원 · 특별회원 · 준회원 (제4조)"],
+  ["임원","회장 1인, 감사 1-2인, 부회장 1-3인, 사무국장 1인, 재무국장 1인, 이사 3-5인, 고문·자문위원 약간 명 (제7조)"],
+  ["임기","2년, 연임 가능 (제9조)"],
+  ["회의","총회 매년 1월 · 월례회 매월 넷째 주 월요일 · 임시회 회원 1/3 이상 요구 (제14조)"],
+  ["회비","입회비 3만원, 연회비 5만원 — 중간 입회 시 잔여월당 5천원 (제15조)"],
+  ["시행","2015년 1월 2일부터 (부칙 제1조)"]
+];
+
+function seedRoster(id){
+  var sd = ROSTER_SEED[id] || {participants:[],judges:[],guests:[],staff:[]};
+  return {
+    seed:true,
+    participants: (sd.participants||[]).map(function(a,i){
+      return {no:i+1,name:a[0]||"",org:a[1]||"",poem:a[2]||"",poet:a[3]||"",phone:a[4]||""}; }),
+    judges: (sd.judges||[]).map(function(a){
+      return {name:a[0]||"",org:a[1]||"",role:a[2]||"심사위원"}; }),
+    guests: (sd.guests||[]).map(function(a){ return {name:a[0]||"",org:a[1]||""}; }),
+    staff: (sd.staff||[]).map(function(a){ return {name:a[0]||"",org:a[1]||""}; })
+  };
+}
+
+function defaults(){
+  /* 제6회 시니어 = 2026-12-12(토) 확정 → 2026-12-08은 D-4.
+     D-4에 어울리는 시드: P0~P3(인쇄물 수령·검수 전까지) 완료, 오늘·이번 주 마감 3건 진행. */
+  var st16={}, st6={}, done6 = [
+    "P0-01","P0-02","P0-03","P0-04","P0-05","P0-06","P0-07",
+    "P1-01","P1-02","P1-03","P1-04","P1-05","P1-06","P1-07","P1-08",
+    "P1-09","P1-10","P1-11","P1-12",
+    "P2-01","P2-02","P2-03","P2-04","P2-05","P2-06","P2-07","P2-08","P2-09",
+    "P3-01","P3-02","P3-03","P3-04","P3-05","P3-06","P3-07","P3-08",
+    "P3-09","P3-10","P3-11","P3-12"
+  ];
+  TASKS.forEach(function(t){ st16[t.id]="done"; });
+  done6.forEach(function(id){ st6[id]="done"; });
+  /* 진행 3건 — P3-13(D-4, 오늘 마감) · P4-01(D-3) · P4-06(D-2) */
+  ["P3-13","P4-01","P4-06"].forEach(function(id){ st6[id]="prog"; });
+  return {
+    v:1,
+    onboarded:false,
+    active:"SR6",
+    view:"home",
+    peopleTab:"ai",
+    filters:{phase:"all",agent:"all",person:"all",status:"all"},
+    filtersOpen:false,
+    boardView:"card",
+    chair:{name:"정인성",title:"수원시낭송가협회 회장",org:"수원시낭송가협회",
+           phone:"",seal:"",signOff:"— 정인성"},
+    contests:{
+      SR16:{date:"2026-11-08",judges:5,status:st16,start:"14:00",
+            awards:{"대상":1,"금상":1,"은상":2,"동상":3,"장려상":4},venue:"상상캠퍼스 교육1964 컨퍼런스홀"},
+      SR6:{date:"2026-12-12",judges:5,status:st6,start:"14:00",
+            awards:{"대상":3,"금상":1,"은상":2,"동상":3,"장려상":4},venue:"경기상상캠퍼스 교육1964 컨퍼런스홀"}
+    },
+    rosters:{ SR6:seedRoster("SR6"), SR16:seedRoster("SR16") },
+    scores:{ SR6:{}, SR16:{} },
+    demoScores:{ SR6:false, SR16:false },
+    decisions:{
+      SR16:{date:true,d5:true,d7:true},
+      SR6:{date:true,d5:false,d7:false}
+    },
+    charter:{memo:"",fileName:"",fileSize:0,data:""}
+  };
+}
+function clone(o){ return JSON.parse(JSON.stringify(o)); }
+function load(){
+  var base = defaults();
+  try{
+    var raw = localStorage.getItem(LS_KEY);
+    if(!raw) return base;
+    var p = JSON.parse(raw);
+    if(!p || typeof p!=="object") return base;
+    // 얕은 병합(구조가 늘어나도 안전하게)
+    base.onboarded = !!p.onboarded;
+    if(p.active && CONTESTS[p.active]) base.active = p.active;
+    if(p.view) base.view = p.view;
+    if(p.peopleTab) base.peopleTab = p.peopleTab;
+    if(p.filters) for(var k in base.filters) if(p.filters[k]!==undefined) base.filters[k]=p.filters[k];
+    base.filtersOpen = !!p.filtersOpen;
+    if(p.boardView==="table" || p.boardView==="card") base.boardView=p.boardView;
+    if(p.chair) for(var c in base.chair) if(p.chair[c]!==undefined) base.chair[c]=p.chair[c];
+    if(p.contests) for(var cid in base.contests){
+      var src=p.contests[cid]; if(!src) continue;
+      for(var f in base.contests[cid]) if(src[f]!==undefined) base.contests[cid][f]=src[f];
+    }
+    /* 구버전 캐시 자동 보완 — 저장된 장소가 현재 기본 장소의 앞부분(짧은 옛 표기)뿐이면
+       최신 표기로 올린다. 예) ‘경기상상캠퍼스’ → ‘경기상상캠퍼스 교육1964 컨퍼런스홀’ */
+    for(var vid in base.contests){
+      var ov=base.contests[vid].venue, nv=CONTESTS[vid]?CONTESTS[vid].venue:"";
+      if(ov && nv && ov!==nv && nv.indexOf(ov)===0 && ov.indexOf("확인 중")<0) base.contests[vid].venue=nv;
+    }
+    if(p.decisions) for(var did in base.decisions){
+      if(p.decisions[did]) for(var d in base.decisions[did]) if(p.decisions[did][d]!==undefined) base.decisions[did][d]=p.decisions[did][d];
+    }
+    if(p.charter) for(var g in base.charter) if(p.charter[g]!==undefined) base.charter[g]=p.charter[g];
+    if(p.rosters) for(var rid in base.rosters){
+      var rs=p.rosters[rid]; if(!rs) continue;
+      ["participants","judges","guests","staff"].forEach(function(k){
+        if(rs[k] && rs[k].length!==undefined && typeof rs[k].slice==="function") base.rosters[rid][k]=rs[k];
+      });
+      if(rs.seed!==undefined) base.rosters[rid].seed=!!rs.seed;
+    }
+    if(p.scores) for(var sid in base.scores) if(p.scores[sid] && typeof p.scores[sid]==="object") base.scores[sid]=p.scores[sid];
+    if(p.demoScores) for(var ds2 in base.demoScores) if(p.demoScores[ds2]!==undefined) base.demoScores[ds2]=!!p.demoScores[ds2];
+    return base;
+  }catch(e){ return base; }
+}
+var S = load();
+
+function save(){
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); }
+  catch(e){ /* 용량 초과 등은 조용히 무시(앱은 계속 동작) */ }
+}
+
+/* ── 유틸 ───────────────────────────────────────────── */
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function pad(n){ return n<10?"0"+n:""+n; }
+function parseDate(s){
+  if(!s) return null;
+  var p = String(s).split("-");
+  if(p.length<3) return null;
+  var d = new Date(+p[0], +p[1]-1, +p[2]); d.setHours(0,0,0,0);
+  return isNaN(d.getTime())?null:d;
+}
+function fmtDate(s){
+  var d = parseDate(s); if(!d) return "일정 미정";
+  var w = ["일","월","화","수","목","금","토"][d.getDay()];
+  return d.getFullYear()+"년 "+(d.getMonth()+1)+"월 "+d.getDate()+"일("+w+")";
+}
+function fmtShort(s){
+  var d = parseDate(s); if(!d) return "";
+  var w = ["일","월","화","수","목","금","토"][d.getDay()];
+  return (d.getMonth()+1)+"/"+d.getDate()+"("+w+")";
+}
+function addDays(d,n){ var x=new Date(d.getTime()); x.setDate(x.getDate()+n); x.setHours(0,0,0,0); return x; }
+function iso(d){ return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
+function daysBetween(a,b){ return Math.round((b.getTime()-a.getTime())/86400000); }
+function contest(){ return CONTESTS[S.active]; }
+function cstate(){ return S.contests[S.active]; }
+function isDrill(){ return S.active==="SR16"; }
+function chairLabel(){ return (S.chair.title?S.chair.title+" ":"")+S.chair.name; }
+function tabOn(k){ return S.view===k || (k==="docs" && S.view==="roster"); }
+
+function dday(){
+  var ds = cstate().date;
+  if(!ds) return {l:"일정 미정",cls:"tbd"};
+  var d = parseDate(ds); if(!d) return {l:"일정 미정",cls:"tbd"};
+  var diff = daysBetween(TODAY,d);
+  if(diff===0) return {l:"D-DAY",cls:"future"};
+  return {l:(diff>0?"D-":"D+")+Math.abs(diff),cls:diff>0?"future":"past"};
+}
+function dueDate(t){
+  var ds = cstate().date; var d = parseDate(ds);
+  if(!d) return null;
+  return addDays(d,t.dueOff);
+}
+function dueText(t){
+  var d = dueDate(t);
+  var off = t.dueOff===0?"D-DAY":(t.dueOff>0?"D+"+t.dueOff:"D"+t.dueOff);
+  if(!d) return off+" · 날짜 미정";
+  return off+" · "+fmtShort(iso(d));
+}
+function dueLong(t){
+  var d = dueDate(t);
+  var off = t.dueOff===0?"D-DAY":(t.dueOff>0?"D+"+t.dueOff:"D"+t.dueOff);
+  if(!d) return off+" (대회일 확정 후 날짜로 바뀝니다)";
+  return off+" · "+fmtDate(iso(d));
+}
+function taskStatus(t){ return cstate().status[t.id] || "wait"; }
+function isLate(t){
+  if(taskStatus(t)==="done") return false;
+  var d = dueDate(t); if(!d) return false;
+  return d.getTime() < TODAY.getTime();
+}
+function stInfo(t){
+  var s = taskStatus(t);
+  var m = ST[s] || ST.wait;
+  return {key:s,label:m.label,cls:m.cls,late:isLate(t)};
+}
+function counts(){
+  var c={total:TASKS.length,done:0,prog:0,reply:0,wait:0,late:0,dec:0};
+  TASKS.forEach(function(t){
+    var s=taskStatus(t); c[s]=(c[s]||0)+1;
+    if(isLate(t)) c.late++;
+  });
+  var dec = pendingDecisions(); c.dec = dec.length;
+  return c;
+}
+function pct(){ var c=counts(); return c.total?Math.round(c.done/c.total*100):0; }
+function awardTotal(id){ var a=S.contests[id||S.active].awards, n=0; GRADE_ORDER.forEach(function(g){n+= (+a[g]||0);}); return n; }
+function awardLine(id){
+  var a=S.contests[id||S.active].awards;
+  return GRADE_ORDER.map(function(g){ return GRADE_SHORT[g]+" "+(+a[g]||0); }).join(" · ");
+}
+function phaseCount(n){
+  var ts=TASKS.filter(function(t){return t.ph===n;});
+  var d=ts.filter(function(t){return taskStatus(t)==="done";}).length;
+  return {d:d,t:ts.length};
+}
+function pendingDecisions(){
+  var list=[];
+  var d=S.decisions[S.active]||{};
+  var c=cstate();
+  if(!d.date) list.push({id:"date",q:"대회 날짜를 확정해 주세요",why:
+    (c.date? "지금은 가안("+fmtDate(c.date)+")으로 계산 중입니다. 확정하면 73개 업무의 마감일이 한꺼번에 붙습니다."
+          : "대회일을 넣으면 73개 업무의 마감일이 한꺼번에 붙습니다."),
+    cta:"날짜 넣기",go:"settings"});
+  if(!d.d5) list.push({id:"d5",q:"상장을 사전 인쇄할까요, 당일 출력할까요",why:
+    "권장: 이름 빈칸으로 사전 인쇄 → 당일 앱에서 이름·등급만 출력해 붙이기. 상장 "+awardTotal()+"매.",
+    cta:"권장안으로 정하기",go:""});
+  if(!d.d7) list.push({id:"d7",q:"인쇄 업체(벤허) 발주는 어디까지 맡길까요",why:
+    "앱은 발주서·시안 PDF까지만 만들고, 실제 연락과 결제는 회장님이 합니다.",cta:"확인했습니다",go:""});
+  return list;
+}
+function instruction(t){
+  var c=contest();
+  var person=t.person;
+  var hello;
+  if(person==="벤허") hello="사장님, "+c.name+" 인쇄물로 연락드립니다.";
+  else if(person==="유진") hello="유진 샘, "+c.name+" 대관·시설로 연락드립니다.";
+  else if(person==="김정희 샘") hello="김정희 샘, "+c.name+" 시나리오로 연락드립니다.";
+  else if(person==="김이겸 샘") hello="김이겸 샘, "+c.name+" 진행으로 연락드립니다.";
+  else if(person==="심사위원장"||person==="심사위원") hello="위원님, "+c.name+" 심사로 연락드립니다.";
+  else if(person==="식당") hello="사장님, "+c.name+" 저녁식사로 연락드립니다.";
+  else if(person==="도우미") hello="도우미님, "+c.name+" 당일 운영으로 연락드립니다.";
+  else if(person==="무대 담당") hello="무대 담당님, "+c.name+" 무대·음향으로 연락드립니다.";
+  else if(person==="회장님") hello=c.name+" — 제가 챙길 일을 적어 둡니다.";
+  else if(person==="자동") hello=c.name+" — 앱이 자동으로 처리하는 일입니다.";
+  else if(person==="연지") hello=c.name+" — 캘린더 연동을 부탁드립니다.";
+  else hello=person+"님, "+c.name+" 준비로 연락드립니다.";
+  var L=[hello,"","· 부탁드릴 일: "+t.title,
+    "· 마감: "+dueLong(t),
+    "· 완료 기준: "+t.goal];
+  if(t.out) L.push("· 참고: "+t.out);
+  L.push("","확인 부탁드립니다. 감사합니다.");
+  L.push("— "+S.chair.name);
+  return L.join("\n");
+}
+
+/* ── 아이콘 ─────────────────────────────────────────── */
+function micSVG(){
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="#D9B45B" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+
+    '<rect x="9" y="2.4" width="6" height="11.2" rx="3"/><path d="M5.4 11.2a6.6 6.6 0 0 0 13.2 0M12 17.8V21.2M8.8 21.2h6.4"/></svg>';
+}
+function icon(n){
+  var s='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+  if(n==="home") s+='<path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z"/>';
+  else if(n==="grid") s+='<rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/>';
+  else if(n==="users") s+='<circle cx="9" cy="8.2" r="3.2"/><path d="M2.8 20c0-3.4 2.8-5.4 6.2-5.4s6.2 2 6.2 5.4"/><circle cx="17.4" cy="9.2" r="2.3"/><path d="M16 14.7c2.9 0 5.2 1.6 5.2 4.5"/>';
+  else if(n==="gear") s+='<circle cx="12" cy="12" r="3.1"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>';
+  else if(n==="link") s+='<path d="M10 13a4 4 0 0 0 5.7 0l2.6-2.6a4 4 0 0 0-5.7-5.7L11.1 6.2"/><path d="M14 11a4 4 0 0 0-5.7 0l-2.6 2.6a4 4 0 0 0 5.7 5.7l1.5-1.5"/>';
+  else if(n==="check") s+='<path d="m4.5 12.5 5 5L20 6.5"/>';
+  else if(n==="doc") s+='<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M8.8 13h6.4M8.8 17h6.4"/>';
+  return s+"</svg>";
+}
+
+/* ── 껍데기 렌더 ────────────────────────────────────── */
+function renderTop(){
+  var c=contest(), d=dday();
+  var badge = isDrill() ? '<span class="badge drill">연습</span>'
+                        : (S.chair.name==="정인성" ? '' : '');
+  var html =
+    '<button class="brandbtn" data-act="tab" data-tab="home" aria-label="지휘실로">'+
+      '<span class="logo" aria-hidden="true">'+micSVG()+'</span>'+
+      '<span class="bt"><b>시낭송대회</b><i>AI 지휘본부</i></span>'+
+    '</button>'+
+    badge+
+    '<button class="contest" data-act="contest" aria-label="대회 바꾸기: '+esc(c.name)+'">'+
+      '<span class="cname">'+esc(c.short)+
+        '<small>'+esc(c.name)+'</small></span>'+
+      '<span class="dd '+d.cls+'">'+d.l+'</span>'+
+      '<span class="caret" aria-hidden="true">▾</span>'+
+    '</button>'+
+    '<button class="help" data-act="replay" aria-label="사용 안내 다시 보기">?</button>';
+  document.getElementById("topbar").innerHTML = html;
+
+  var rail = '<div class="rlogo"><span class="logo" aria-hidden="true">'+micSVG()+'</span>'+
+      '<div><b>시낭송대회</b><i>AI 지휘본부</i></div></div>'+
+    '<nav class="rnav" aria-label="주 메뉴">'+TABS.map(function(t){
+      return '<button class="tab '+(tabOn(t.k)?"on":"")+'" data-act="tab" data-tab="'+t.k+'"'+(tabOn(t.k)?' aria-current="page"':'')+'>'+
+        icon(t.ic)+'<span>'+t.label+'</span></button>';
+    }).join("")+'</nav>'+
+    (isDrill()?'<div class="badge drill" style="margin:12px 0 0;text-align:center">연습 모드 · 제16회 기록</div>':'')+
+    '<div class="rfoot">B1·B2 문서함 · v0.2<br>'+esc(chairLabel())+'<br>데이터는 이 기기에만 저장됩니다</div>';
+  document.getElementById("rail").innerHTML = rail;
+
+  document.getElementById("tabbar").innerHTML = TABS.map(function(t){
+    return '<button class="tab '+(tabOn(t.k)?"on":"")+'" data-act="tab" data-tab="'+t.k+'"'+
+      (tabOn(t.k)?' aria-current="page"':'')+'>'+icon(t.ic)+'<span>'+t.label+'</span></button>';
+  }).join("");
+}
+
+/* ── 지휘실 ─────────────────────────────────────────── */
+function renderHome(){
+  var c=contest(), d=dday(), cn=counts();
+  var todays = TASKS.filter(function(t){return taskStatus(t)==="prog";})
+    .sort(function(a,b){return a.dueOff-b.dueOff;});
+  if(todays.length<3){
+    var more = TASKS.filter(function(t){return taskStatus(t)==="wait";})
+      .sort(function(a,b){return a.dueOff-b.dueOff;});
+    todays = todays.concat(more).slice(0,3);
+  }
+  todays = todays.slice(0,3);
+  var decs = pendingDecisions();
+
+  var h = '<section class="hello">'+
+    '<p class="kick">'+esc(chairLabel())+'</p>'+
+    '<h1>'+esc(S.chair.name)+' 회장님</h1>'+
+    '<p class="line"><b>'+esc(c.name)+'</b></p>'+
+    '<p class="line2">'+
+      (c.date?fmtDate(c.date)+(c.tentative?' <span class="gold">가안</span>':''):'<span class="muted">대회일 미정</span>')+
+      ' · <b>'+d.l+'</b></p>'+
+  '</section>';
+
+  if(isDrill()){
+    h += '<div class="card" style="border-color:rgba(217,180,91,.4);background:rgba(217,180,91,.06)">'+
+      '<div class="ch"><h2>연습 모드</h2><span class="side">제16회 기록</span></div>'+
+      '<p class="note" style="color:var(--ink2);font-size:13.5px">제16회 수원화성 대회의 기록을 그대로 열었습니다. 마음껏 눌러 보셔도 실제 대회 데이터와 섞이지 않습니다.</p>'+
+      '<div class="rowbtns" style="margin-top:10px"><button class="btn sm" data-act="pick-contest" data-id="SR6">내 대회로 돌아가기</button></div></div>';
+  }
+
+  h += '<div class="card">'+
+    '<div class="prog-top"><div><div class="big">'+pct()+'<small>%</small></div>'+
+      '<div class="note" style="margin-top:4px">완료 '+cn.done+' / '+cn.total+' 업무</div></div>'+
+      '<div class="note" style="text-align:right">'+esc(c.short)+'<br>'+d.l+'</div></div>'+
+    '<div class="bar"><i style="width:'+pct()+'%"></i></div>'+
+    '<div class="statline">'+
+      '<span class="sdec">결정 <b>'+decs.length+'</b>건</span>'+
+      '<span class="late">지남 <b>'+cn.late+'</b>건</span>'+
+      '<span class="rep">회신 대기 <b>'+cn.reply+'</b>건</span>'+
+      '<span>진행 <b>'+cn.prog+'</b>건</span>'+
+    '</div></div>';
+
+  h += '<div class="card">'+
+    '<div class="ch"><h2>오늘 할 일 <span class="num">'+todays.length+'</span></h2>'+
+      '<span class="side">'+fmtShort(iso(TODAY))+'</span></div>'+
+    (todays.length? '<ul class="today">'+todays.map(function(t){
+      return '<li><button class="chk" data-act="done" data-id="'+t.id+'" aria-label="'+t.id+' '+esc(t.title)+' 완료로 표시">'+icon("check")+'</button>'+
+        '<div class="body"><b>'+esc(t.title)+'</b>'+
+        '<span>'+t.id+' · '+esc(t.person)+' · '+dueText(t)+(isLate(t)?' <b style="color:#FFA8A2">⚠ 지남</b>':'')+'</span></div></li>';
+    }).join("")+'</ul>' : '<p class="empty">오늘 올라온 일이 없습니다. 단계 보드에서 다음 일을 꺼내세요.</p>')+
+    '<button class="btn sm ghost block" data-act="tab" data-tab="board" style="margin-top:10px">73개 업무 전체 보기</button>'+
+  '</div>';
+
+  h += '<div class="card" style="border-color:rgba(240,180,94,.28)">'+
+    '<div class="ch"><h2>회장님 결정을 기다립니다 <span class="num">'+decs.length+'</span></h2></div>'+
+    (decs.length? decs.slice(0,2).map(function(x){
+      return '<div class="dec"><h3><span class="q">●</span>'+esc(x.q)+'</h3><p>'+esc(x.why)+'</p>'+
+        '<div class="row">'+
+        (x.go==="settings" ? '<button class="btn sm" data-act="goto-settings">'+esc(x.cta)+'</button>'
+                           : '<button class="btn sm" data-act="decide" data-id="'+x.id+'">'+esc(x.cta)+'</button>')+
+        '</div></div>';
+    }).join("") : '<p class="empty">결정을 기다리는 일이 없습니다. 좋습니다.</p>')+
+    (decs.length>2?'<p class="note">외 '+(decs.length-2)+'건은 설정에서 정리할 수 있습니다.</p>':'')+
+  '</div>';
+
+  h += '<div class="card">'+
+    '<div class="ch"><h2>수상 인원</h2><span class="side">'+esc(c.short)+' 기준</span></div>'+
+    '<div class="awards"><span class="big">수상 '+awardTotal()+'명</span>'+
+      '<span class="bd">'+esc(awardLine())+'</span>'+
+      '<span class="sets">상장 '+awardTotal()+'세트 · 꽃다발 '+awardTotal()+' · 코사지 '+awardTotal()+
+      ' · 심사위원 '+cstate().judges+'인</span></div>'+
+    '<div class="rowbtns" style="margin-top:10px">'+
+      '<button class="btn sm ghost" data-act="goto-settings">인원 바꾸기</button>'+
+      '<button class="btn sm ghost" data-act="award-preview">상장 견본</button></div>'+
+  '</div>';
+
+  // 이번 주 마감
+  var live = TASKS.filter(function(t){return taskStatus(t)!=="done";});
+  var upcoming = live.filter(function(t){
+    var dd=dueDate(t); if(!dd) return true;
+    var diff=daysBetween(TODAY,dd);
+    return diff>=0 && diff<=7;
+  });
+  var label = "이번 주 마감";
+  if(!upcoming.length){ upcoming = live.slice().sort(function(a,b){return a.dueOff-b.dueOff;}).slice(0,3); label="다음 마감"; }
+  h += '<div class="card"><div class="ch"><h2>'+label+'</h2><span class="side">'+(cstate().date?fmtShort(iso(TODAY))+" 기준":"대회일 미정")+'</span></div>'+
+    '<ul class="due-list">'+upcoming.slice(0,4).map(function(t){
+      var dd=dueDate(t);
+      return '<li><span class="when">'+(dd?fmtShort(iso(dd)):"날짜 미정")+'</span>'+
+        '<span class="what"><b>'+esc(t.title)+'</b><span>'+t.id+' · '+esc(t.person)+'</span></span>'+
+        '<span class="who">'+dueText(t).split(" · ")[0]+'</span></li>';
+    }).join("")+'</ul></div>';
+
+  h += '<div class="card"><div class="ch"><h2>단계별 진행</h2><span class="side">Phase 0~6</span></div><div class="phases">'+
+    PHASES.map(function(p){
+      var x=phaseCount(p.n); var w=x.t?Math.round(x.d/x.t*100):0;
+      return '<button type="button" class="prow prow-btn" data-act="pick-phase" data-v="'+p.n+'"'+
+        ' aria-label="P'+p.n+' '+esc(p.name)+' 단계 업무 열기 — '+x.d+'/'+x.t+' 완료">'+
+        '<span class="pn">P'+p.n+' '+p.name+'<small>'+p.range+'</small></span>'+
+        '<span class="bar"><i style="width:'+w+'%"></i></span>'+
+        '<span class="pc">'+x.d+'/'+x.t+'</span>'+
+        '<span class="pgo" aria-hidden="true">›</span></button>';
+    }).join("")+'</div>'+
+    '<p class="note" style="margin-top:9px">단계를 누르면 그 단계 업무만 업무 보드에 열립니다.</p></div>';
+
+  h += '<p class="foot">'+esc(chairLabel())+' · '+esc(c.venue)+
+    '<br>이 앱의 기록은 이 기기(브라우저)에만 저장됩니다. 카톡 지시문은 복사해서 직접 보냅니다.</p>';
+  return h;
+}
+
+/* ── 업무 보드 ──────────────────────────────────────── */
+function filtered(){
+  var f=S.filters;
+  return TASKS.filter(function(t){
+    if(f.phase!=="all" && String(t.ph)!==String(f.phase)) return false;
+    if(f.agent!=="all" && t.ai!==f.agent) return false;
+    if(f.person!=="all" && t.person!==f.person) return false;
+    if(f.status!=="all"){
+      var st=stInfo(t);
+      if(f.status==="late" && !st.late) return false;
+      if(f.status!=="late" && (st.late || taskStatus(t)!==f.status)) return false;
+    }
+    return true;
+  });
+}
+function taskCard(t){
+  var st=stInfo(t);
+  return '<article class="task'+(st.late?" late":"")+'">'+
+    '<button class="task-hit" data-act="open-task" data-id="'+t.id+'" aria-label="'+t.id+' '+esc(t.title)+' 상세">'+
+      '<span class="tline"><span class="tid">'+t.id+'</span><span class="ttl">'+esc(t.title)+'</span></span>'+
+      '<span class="tmeta"><span>'+AIS[t.ai].g+' '+t.ai+'</span><span class="dot">·</span>'+
+        '<span>'+esc(t.person)+'</span><span class="dot">·</span><span>'+dueText(t)+'</span>'+
+        (st.late?'<span class="latechip">⚠ 지남</span>':'')+'</span>'+
+      '<span class="tgoal">'+esc(t.goal)+'</span>'+
+    '</button>'+
+    '<div class="tacts">'+
+      '<button class="stbtn '+st.cls+'" data-act="status" data-id="'+t.id+'" aria-label="'+t.id+' 상태 '+st.label+(st.late?', 기한 지남':'')+', 눌러서 바꾸기">'+st.label+'</button>'+
+      '<button class="ghost" data-act="copy" data-id="'+t.id+'">지시문 복사</button>'+
+    '</div></article>';
+}
+function filterSummary(){
+  var f=S.filters, out=[];
+  if(f.phase!=="all") out.push("P"+f.phase+" "+PHASES[+f.phase].short);
+  if(f.agent!=="all") out.push("AI "+f.agent);
+  if(f.person!=="all") out.push(f.person);
+  if(f.status!=="all") out.push(f.status==="late"?"지남":ST[f.status].label);
+  return out.length?out.join(" · "):"전체 73건";
+}
+function renderBoard(){
+  var f=S.filters, list=filtered(), cn=counts();
+  var active=(f.phase!=="all"||f.agent!=="all"||f.person!=="all"||f.status!=="all");
+  var tv=(S.boardView==="table");
+  var h='<div class="board-title"><div><h1>업무 보드</h1><p>7단계 · 73개 업무 '+(tv?"표":"카드")+'</p></div>'+
+    '<div class="note" style="text-align:right">완료 <b style="color:var(--ink)">'+cn.done+'</b> / 73<br>'+pct()+'%</div></div>';
+  h+='<div class="vrow"><div class="vseg" role="group" aria-label="업무 보기 방식">'+
+      '<button class="'+(tv?"":"on")+'" data-act="board-view" data-v="card" aria-pressed="'+(!tv)+'">카드 보기</button>'+
+      '<button class="'+(tv?"on":"")+'" data-act="board-view" data-v="table" aria-pressed="'+tv+'">표 보기</button>'+
+    '</div><span class="vnote">'+(tv?"체크로 바로 완료 · D-day가 한눈에":"카드로 자세히, 표로 한꺼번에")+'</span></div>';
+
+  h+='<div class="fbar">'+
+    '<button class="btn sm '+(S.filtersOpen?"on":"")+'" data-act="toggle-filters" aria-expanded="'+(!!S.filtersOpen)+'">필터 '+(S.filtersOpen?'▴':'▾')+'</button>'+
+    '<span class="fsum">'+esc(filterSummary())+'</span>'+
+    (active?'<button class="btn sm ghost" data-act="f-reset">지우기</button>':'')+
+  '</div>';
+
+  h+='<div class="filters'+(S.filtersOpen?'':' hide')+'">';
+  h+='<div class="frow"><span class="flabel">단계</span>'+
+    '<button class="chip '+(f.phase==="all"?"on":"")+'" data-act="f-phase" data-v="all">전체 <b>'+TASKS.length+'</b></button>'+
+    PHASES.map(function(p){ var x=phaseCount(p.n);
+      return '<button class="chip '+(String(f.phase)===String(p.n)?"on":"")+'" data-act="f-phase" data-v="'+p.n+'">P'+p.n+' '+p.short+' <b>'+x.d+'/'+x.t+'</b></button>';
+    }).join("")+'</div>';
+  h+='<div class="frow"><span class="flabel">AI 담당</span>'+
+    '<button class="chip '+(f.agent==="all"?"on":"")+'" data-act="f-agent" data-v="all">전체</button>'+
+    AI_ORDER.map(function(a){
+      return '<button class="chip '+(f.agent===a?"on":"")+'" data-act="f-agent" data-v="'+a+'">'+AIS[a].g+' '+a+'</button>';
+    }).join("")+'</div>';
+  var people = Object.keys(PEOPLE).filter(function(p){
+    return TASKS.some(function(t){return t.person===p;});
+  });
+  h+='<div class="frow"><span class="flabel">사람 담당</span>'+
+    '<select class="fsel" data-act="f-person" aria-label="사람 담당 필터">'+
+      '<option value="all"'+(f.person==="all"?" selected":"")+'>전체 담당자</option>'+
+      people.map(function(p){return '<option value="'+esc(p)+'"'+(f.person===p?" selected":"")+'>'+esc(p)+'</option>';}).join("")+
+    '</select>'+
+    ['all','wait','prog','reply','done','late'].map(function(s){
+      var lab = s==="all"?"전체 상태":(s==="late"?"지남":ST[s].label);
+      return '<button class="chip '+(f.status===s?"on":"")+'" data-act="f-status" data-v="'+s+'">'+lab+'</button>';
+    }).join("")+
+  '</div></div>';
+
+  if(list.length!==73 || active){ h+='<p class="count">표시 <b>'+list.length+'</b>건 / 73건</p>'; }
+
+  if(!list.length){
+    h+='<div class="card"><p class="empty">조건에 맞는 업무가 없습니다.</p>'+
+      '<button class="btn sm ghost" data-act="f-reset" style="margin-top:8px">필터 지우기</button></div>';
+  } else if(f.phase==="all"){
+    PHASES.forEach(function(p){
+      var ts=list.filter(function(t){return t.ph===p.n;});
+      if(!ts.length) return;
+      var x=phaseCount(p.n);
+      h+='<button type="button" class="ghead ghead-btn" data-act="pick-phase" data-v="'+p.n+'" data-ph="'+p.n+'"'+
+        ' aria-label="P'+p.n+' '+esc(p.name)+' 단계만 보기"><b>P'+p.n+' · '+p.name+'</b>'+
+        '<span>'+x.d+'/'+x.t+' 완료 · '+p.range+'</span>'+
+        '<span class="gh" aria-hidden="true">이 단계만 ›</span></button>'+
+        (tv? '<div class="ttable">'+ts.map(taskRow).join("")+'</div>'
+           : '<div class="tasks">'+ts.map(taskCard).join("")+'</div>');
+    });
+  } else {
+    h+= tv? '<div class="ttable">'+list.map(taskRow).join("")+'</div>'
+          : '<div class="tasks">'+list.map(taskCard).join("")+'</div>';
+  }
+  return h;
+}
+
+/* ── 담당 ───────────────────────────────────────────── */
+function renderTeam(){
+  var h='<div class="board-title"><div><h1>담당</h1><p>AI 9명 · 사람 9명</p></div></div>'+
+    '<div class="seg"><button class="'+(S.peopleTab==="ai"?"on":"")+'" data-act="people-tab" data-v="ai">AI 9명</button>'+
+    '<button class="'+(S.peopleTab==="people"?"on":"")+'" data-act="people-tab" data-v="people">사람 9명</button></div>';
+
+  if(S.peopleTab==="ai"){
+    h+=AI_ORDER.map(function(a){
+      var ts=TASKS.filter(function(t){return t.ai===a;});
+      var d=ts.filter(function(t){return taskStatus(t)==="done";}).length;
+      var pr=ts.filter(function(t){return taskStatus(t)==="prog";}).length;
+      var phs=[];
+      ts.forEach(function(t){ if(phs.indexOf(t.ph)<0) phs.push(t.ph); });
+      return '<button class="person" data-act="pick-agent" data-v="'+a+'">'+
+        '<span class="glyph">'+AIS[a].g+'</span>'+
+        '<span class="info"><b>'+a+'</b><span>'+esc(AIS[a].role)+' · P'+phs.join(" P")+'</span></span>'+
+        '<span class="cnt">'+d+'/'+ts.length+' 완료<i>진행 '+pr+'</i></span></button>';
+    }).join("");
+  } else {
+    var people=Object.keys(PEOPLE).filter(function(p){return TASKS.some(function(t){return t.person===p;});});
+    h+=people.map(function(p){
+      var ts=TASKS.filter(function(t){return t.person===p;});
+      var d=ts.filter(function(t){return taskStatus(t)==="done";}).length;
+      var rep=ts.filter(function(t){return taskStatus(t)==="reply";}).length;
+      return '<button class="person" data-act="pick-person" data-v="'+esc(p)+'">'+
+        '<span class="glyph">'+esc(p.slice(0,1))+'</span>'+
+        '<span class="info"><b>'+esc(p)+'</b><span>'+esc(PEOPLE[p])+' · 맡은 일 '+ts.length+'건</span></span>'+
+        '<span class="cnt">'+d+' 완료<i>회신 대기 '+rep+'</i></span></button>';
+    }).join("");
+  }
+  h+='<p class="foot">AI 담당을 누르면 그 담당의 업무만 보이는 보드로 갑니다. 사람 담당은 연락처·회신 상태를 B5에서 붙입니다.</p>';
+  return h;
+}
+
+/* 표 보기 — 한 줄 업무 */
+function ddInfo(t){
+  var s=taskStatus(t);
+  if(s==="done") return {k:"done",l:"완료"};
+  var d=dueDate(t); if(!d) return {k:"none",l:"날짜 미정"};
+  var diff=daysBetween(TODAY,d);
+  if(diff<0) return {k:"late",l:"지남 "+Math.abs(diff)+"일"};
+  if(diff===0) return {k:"hot",l:"D-DAY"};
+  if(diff<=3) return {k:"soon",l:"D-"+diff};
+  return {k:"norm",l:"D-"+diff};
+}
+function taskRow(t){
+  var st=stInfo(t), dd=ddInfo(t), d=dueDate(t);
+  var extra = st.key==="reply"?" · 회신 대기":(st.key==="dec"?" · 결정 대기":"");
+  return '<div class="trow'+(st.key==="done"?" done":"")+'" data-row="'+t.id+'">'+
+    '<button class="tick" role="checkbox" aria-checked="'+(st.key==="done")+'" aria-label="'+t.id+" "+esc(t.title)+
+      ' 완료 표시" data-act="tick" data-id="'+t.id+'">'+icon("check")+'</button>'+
+    '<button class="tmain" data-act="open-task" data-id="'+t.id+'">'+
+      '<span class="tname"><span class="tcode">'+t.id+'</span>'+esc(t.title)+'</span>'+
+      '<span class="tmeta">'+esc(t.person)+(d?' · '+fmtShort(iso(d)):'')+extra+'</span>'+
+    '</button>'+
+    '<div class="tend"><span class="dday2 '+dd.k+'">'+esc(dd.l)+'</span>'+
+      '<button class="tcopy" data-act="copy" data-id="'+t.id+'" aria-label="'+t.id+' 지시문 복사">복사</button></div>'+
+  '</div>';
+}
+
+/* ── 설정 ───────────────────────────────────────────── */
+function renderSettings(){
+  var c=contest(), cs=cstate();
+  var h='<div class="board-title"><div><h1>설정</h1><p>대회·명의·수상·상장</p></div></div>';
+
+  h+='<div class="sec"><h2>대회</h2><div class="card">'+
+    '<label class="field"><span>대회명</span><input type="text" value="'+esc(c.name)+'" readonly aria-readonly="true"></label>'+
+    '<label class="field"><span>대회일 <b class="gold">'+(c.tentative?"(가안)":"")+'</b></span>'+
+      '<input type="date" data-bind="contests.'+c.id+'.date" value="'+esc(cs.date||"")+'">'+
+      '<span class="hint">현재: '+esc(fmtDate(cs.date))+(c.tentative?' (가안)':'')+' — '+(c.tentative?"가안 날짜입니다. 확정되면 바꿔 주세요.":"바꾸면 73개 업무의 마감일이 다시 계산됩니다.")+'</span></label>'+
+    '<label class="field"><span>시작 시각</span>'+
+      '<input type="time" data-bind="contests.'+c.id+'.start" value="'+esc(cs.start||"14:00")+'">'+
+      '<span class="hint">순서지 식순·안내의 시각이 여기서 계산됩니다.</span></label>'+
+    '<label class="field"><span>장소</span><input type="text" data-bind="contests.'+c.id+'.venue" value="'+esc(cs.venue||c.venue||"")+'" placeholder="예: 경기상상캠퍼스 교육1964 컨퍼런스홀">'+(c.addr?'<span class="hint">주소 '+esc(c.addr)+' — 순서지 ‘오시는 길’에 함께 인쇄됩니다.</span>':'')+'</label>'+
+    '<div class="step"><span class="lab">심사위원 수</span><span class="ctl">'+
+      '<button class="num-btn" data-act="judges" data-d="-1" aria-label="심사위원 한 명 줄이기">−</button>'+
+      '<output aria-live="polite">'+cs.judges+'</output>'+
+      '<button class="num-btn" data-act="judges" data-d="1" aria-label="심사위원 한 명 늘리기">+</button></span></div>'+
+    '<p class="hint">기본 5인입니다. 대회마다 바뀔 수 있어 대회별로 저장됩니다.</p>'+
+  '</div></div>';
+
+  h+='<div class="sec"><h2>회장 명의</h2><div class="card">'+
+    '<label class="field"><span>성함</span><input type="text" data-bind="chair.name" value="'+esc(S.chair.name)+'"></label>'+
+    '<label class="field"><span>직함·소속</span><input type="text" data-bind="chair.title" value="'+esc(S.chair.title)+'"></label>'+
+    '<label class="field"><span>연락처</span><input type="tel" data-bind="chair.phone" value="'+esc(S.chair.phone)+'" placeholder="010-0000-0000"></label>'+
+    '<div class="divider"></div>'+
+    '<div class="sealbox"><div class="sealprev">'+
+      (S.chair.seal?'<img src="'+S.chair.seal+'" alt="직인 미리보기">':'<span>직인<br>없음</span>')+
+    '</div><div style="flex:1;min-width:180px">'+
+      '<div class="note" style="color:var(--ink2);font-weight:700">직인 이미지 (PNG·투명 배경 권장)</div>'+
+      '<div class="rowbtns" style="margin-top:8px">'+
+        '<label class="btn sm" style="display:inline-flex">직인 올리기<input type="file" accept="image/png,image/jpeg" data-upload="seal" style="position:absolute;opacity:0;width:1px;height:1px"></label>'+
+        (S.chair.seal?'<button class="btn sm ghost" data-act="remove-seal">지우기</button>':'')+
+      '</div>'+
+      '<p class="hint">직인·서명은 이 기기에만 저장되고 서버로 보내지 않습니다. 상장·발급대장에만 쓰입니다.</p>'+
+    '</div></div>'+
+    '<div class="divider"></div>'+
+    '<div class="note">지시문 서명 미리보기: <b class="gold">— '+esc(S.chair.name)+'</b></div>'+
+  '</div></div>';
+
+  h+='<div class="sec"><h2>정관</h2><div class="card">'+
+    '<div class="rowbtns"><button class="btn sm primary" data-act="open-doc" data-doc="charter">정관 전문 보기 · 인쇄</button></div>'+
+    '<p class="hint" style="margin-top:7px">'+esc(CHARTER.enacted)+' / '+esc(CHARTER.amended)+' 원문이 기본으로 들어 있습니다. 파일을 올리지 않아도 바로 열람·인쇄됩니다.</p>'+
+    '<table class="sumtbl"><tbody>'+
+      CHARTER_SUMMARY.map(function(r){return '<tr><th>'+esc(r[0])+'</th><td>'+esc(r[1])+'</td></tr>';}).join("")+
+    '</tbody></table>'+
+    '<label class="field" style="margin-top:10px"><span>정관 메모</span><textarea data-bind="charter.memo" placeholder="정관에서 자주 보는 조항을 적어 두세요.">'+esc(S.charter.memo)+'</textarea></label>'+
+    '<div class="file-row"><span class="fname">'+(S.charter.fileName?esc(S.charter.fileName)+(S.charter.fileSize?" · "+Math.round(S.charter.fileSize/1024)+"KB":""):"정관 파일 없음(원문은 기본 탑재)")+'</span>'+
+      '<label class="btn sm" style="display:inline-flex">파일 올리기<input type="file" accept=".pdf,.hwp,.hwpx,image/*" data-upload="charter" style="position:absolute;opacity:1;width:1px;height:1px"></label>'+
+      (S.charter.data?'<button class="btn sm ghost" data-act="open-charter">열기</button>':'')+
+      (S.charter.fileName?'<button class="btn sm ghost" data-act="remove-charter">지우기</button>':'')+
+    '</div>'+
+    '<p class="hint">스캔본·한글파일은 800KB까지 이 기기에 보관하고, 더 크면 이름만 기록합니다. 인쇄·비치용(P3-11)에 연결됩니다.</p>'+
+  '</div></div>';
+
+  h+='<div class="sec"><h2>수상 인원 <span class="gold" style="font-size:12px">'+esc(c.short)+'</span></h2><div class="card">'+
+    GRADE_ORDER.map(function(g){
+      return '<div class="award-row"><span class="g">'+g+'</span><span class="ctl">'+
+        '<button class="num-btn" data-act="award" data-g="'+g+'" data-d="-1" aria-label="'+g+' 한 명 줄이기">−</button>'+
+        '<output aria-live="polite">'+(+cs.awards[g]||0)+'</output>'+
+        '<button class="num-btn" data-act="award" data-g="'+g+'" data-d="1" aria-label="'+g+' 한 명 늘리기">+</button></span></div>';
+    }).join("")+
+    '<div class="award-total"><b>'+awardTotal()+'명</b><span>상장 '+awardTotal()+'세트 · 꽃다발·코사지 '+awardTotal()+'</span></div>'+
+    '<p class="hint">기본 프리셋: 수원화성 11명(대1·금1·은2·동3·장려4) / 시니어 13명(대3·금1·은2·동3·장려4). 대회별로 저장됩니다.</p>'+
+  '</div></div>';
+
+  h+='<div class="sec"><h2>상장 견본</h2><div class="card">'+
+    '<p class="note" style="color:var(--ink2);font-size:13.5px;line-height:1.6">이름·등급·직인 위치를 먼저 확인한 뒤 인쇄합니다. 상장 '+awardTotal()+'매에 같은 명의가 들어갑니다.</p>'+
+    '<div class="rowbtns" style="margin-top:10px"><button class="btn sm primary" data-act="award-preview">상장 1매 견본 미리보기</button></div>'+
+  '</div></div>';
+
+  h+='<div class="sec"><h2>기록</h2><div class="card">'+
+    '<div class="rowbtns"><button class="btn sm" data-act="export">기록 내보내기(JSON)</button>'+
+    '<button class="btn sm ghost" data-act="ask-reset">처음 상태로 되돌리기</button></div>'+
+    '<p class="hint">내보낸 파일은 대회가 끝난 뒤 보관용입니다. 이 앱은 서버 없이 이 브라우저에만 저장합니다.</p>'+
+  '</div></div>';
+
+  h+='<div class="sec"><h2>안내·링크</h2><div class="card">'+
+    '<div class="rowbtns"><button class="btn sm" data-act="tab" data-tab="guide">안내 · 링크/QR 보기</button>'+
+    '<button class="btn sm ghost" data-act="replay">사용 안내 다시 보기</button></div>'+
+    '<p class="hint">앱 주소·QR·저장/개인정보 안내가 들어 있습니다.</p>'+
+  '</div></div>';
+  return h;
+}
+
+/* ── 안내 ───────────────────────────────────────────── */
+function renderGuide(){
+  var url="https://gdhan77-cell.github.io/sr-hq-test/";
+  var h='<div class="board-title"><button class="btn sm ghost" data-act="tab" data-tab="settings" style="min-height:44px">← 설정</button>'+
+    '<div><h1>안내</h1><p>여는 방법 · 링크 · QR</p></div></div>';
+  h+='<div class="card"><div class="ch"><h2>내 링크</h2><span class="side">링크 하나면 열립니다</span></div>'+
+    '<div class="urlbox"><code>'+esc(url)+'</code><button class="btn sm" data-act="copy-link">링크 복사</button></div>'+
+    '<div class="qrwrap"><div class="qrbox"><svg viewBox="0 0 148 148" class="segno"><g transform="scale(4)"><path fill="#fff" d="M0 0h37v37h-37z"/><path class="qrline" stroke="#0e1522" d="M2 2.5h7m3 0h1m1 0h2m2 0h1m1 0h3m1 0h3m1 0h7m-33 1h1m5 0h1m1 0h1m1 0h3m2 0h1m1 0h1m2 0h4m2 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m1 0h3m2 0h2m1 0h1m1 0h1m1 0h3m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m3 0h1m1 0h3m3 0h2m2 0h3m1 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m2 0h3m4 0h3m3 0h1m1 0h1m1 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m4 0h1m2 0h5m2 0h1m2 0h1m1 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-23 1h2m5 0h3m2 0h1m1 0h1m-24 1h3m1 0h2m2 0h2m1 0h3m2 0h2m2 0h3m6 0h2m-30 1h4m1 0h3m1 0h3m2 0h4m1 0h3m2 0h2m1 0h4m-33 1h3m3 0h2m3 0h1m6 0h1m1 0h1m1 0h4m1 0h3m1 0h2m-33 1h6m1 0h1m1 0h1m1 0h1m1 0h1m3 0h1m1 0h2m1 0h1m3 0h2m1 0h1m1 0h1m-32 1h3m2 0h2m2 0h1m1 0h2m1 0h1m4 0h1m2 0h1m1 0h2m1 0h3m2 0h1m-33 1h1m3 0h1m3 0h1m2 0h4m5 0h1m3 0h2m5 0h1m-31 1h2m1 0h3m2 0h1m1 0h2m3 0h1m1 0h2m1 0h1m2 0h1m1 0h2m1 0h1m-30 1h1m1 0h1m2 0h1m1 0h1m2 0h9m2 0h6m1 0h3m-30 1h2m1 0h9m1 0h1m1 0h2m2 0h2m1 0h1m1 0h2m1 0h3m-31 1h1m1 0h2m4 0h1m1 0h1m1 0h4m4 0h1m1 0h5m1 0h2m1 0h2m-33 1h1m2 0h4m1 0h4m2 0h3m1 0h1m2 0h2m1 0h1m2 0h2m1 0h2m-32 1h6m1 0h9m1 0h1m4 0h2m1 0h1m2 0h1m3 0h1m-33 1h1m4 0h2m1 0h2m3 0h2m1 0h1m1 0h1m2 0h1m1 0h1m5 0h2m-31 1h1m3 0h1m2 0h1m2 0h1m1 0h1m1 0h1m1 0h2m4 0h2m1 0h2m3 0h1m1 0h1m-31 1h2m2 0h1m1 0h2m1 0h1m2 0h2m1 0h2m3 0h6m1 0h4m-32 1h2m1 0h2m2 0h1m2 0h3m1 0h1m2 0h1m1 0h1m3 0h1m1 0h1m4 0h2m-33 1h1m1 0h1m2 0h2m1 0h1m1 0h1m1 0h4m3 0h1m2 0h7m3 0h1m-25 1h2m1 0h1m2 0h2m3 0h1m3 0h2m3 0h2m1 0h1m-32 1h7m2 0h1m3 0h2m1 0h2m1 0h6m1 0h1m1 0h1m-29 1h1m5 0h1m1 0h1m1 0h1m1 0h1m4 0h1m2 0h5m3 0h4m-32 1h1m1 0h3m1 0h1m3 0h1m1 0h1m2 0h1m1 0h1m2 0h9m1 0h1m-31 1h1m1 0h3m1 0h1m1 0h1m1 0h2m1 0h1m4 0h1m8 0h1m1 0h4m-33 1h1m1 0h3m1 0h1m1 0h5m1 0h5m4 0h2m1 0h2m-28 1h1m5 0h1m1 0h7m2 0h2m3 0h3m1 0h3m3 0h1m-33 1h7m2 0h1m1 0h1m1 0h2m2 0h1m1 0h1m1 0h1m3 0h2m1 0h1m1 0h1"/></g></svg></div><div style="flex:1;min-width:190px">'+
+      '<ol class="qsteps"><li>카톡·문자로 받은 주소를 누르면 바로 열립니다.</li>'+
+      '<li>브라우저 메뉴에서 <b>홈 화면에 추가</b> → 아이콘으로 엽니다.</li>'+
+      '<li>QR 한 장을 인쇄해 도우미에게 나눠 줍니다(현장 모드).</li></ol>'+
+    '</div></div>'+
+    '<p class="hint">QR에는 앱 주소만 담깁니다. 참가자 명단·연락처·점수는 담기지 않습니다. 위 주소는 배포 예정 주소이며, 배포 뒤 QR을 다시 만들어 인쇄합니다.</p>'+
+  '</div>';
+  h+='<div class="card"><div class="ch"><h2>사용 안내</h2></div>'+
+    '<p class="note" style="color:var(--ink2);font-size:13.5px">처음 여셨을 때의 3장 안내를 다시 봅니다. 「제16회 기록 둘러보기」는 연습 모드로 열려 실제 데이터와 섞이지 않습니다.</p>'+
+    '<div class="rowbtns" style="margin-top:10px"><button class="btn sm" data-act="replay">사용 안내 다시 보기</button></div></div>';
+  h+='<div class="card"><div class="ch"><h2>저장·개인정보</h2></div>'+
+    '<ul class="qsteps" style="counter-reset:none">'+
+      '<li>체크·설정·대회 선택은 이 기기 브라우저(localStorage)에 저장됩니다.</li>'+
+      '<li>참가자 명단·연락처·직인은 서버로 보내지 않습니다.</li>'+
+      '<li>기록은 설정 &gt; 기록 내보내기로 파일 1개로 보관할 수 있습니다.</li>'+
+      '<li>대회 종료 90일 뒤 명단·연락처를 파기하는 일정은 P6-08에 있습니다.</li></ul>'+
+  '</div>';
+  h+='<p class="foot">시낭송대회 AI 지휘본부 · B1 골격 v0.1 (2026-12-08)<br>'+
+    esc(chairLabel())+' · 기획·제작 의뢰 한경동</p>';
+  return h;
+}
+
+/* ── 렌더 ───────────────────────────────────────────── */
+function render(){
+  renderTop();
+  var v=document.getElementById("view");
+  var html;
+  if(S.view==="board") html=renderBoard();
+  else if(S.view==="team") html=renderTeam();
+  else if(S.view==="docs") html=renderDocs();
+  else if(S.view==="roster") html=renderRoster();
+  else if(S.view==="settings") html=renderSettings();
+  else if(S.view==="guide") html=renderGuide();
+  else html=renderHome();
+  v.innerHTML=html;
+}
+function go(tab){
+  S.view=tab; save(); render();
+  window.scrollTo({top:0,behavior:"auto"});
+}
+
+/* ── 시트·토스트 ────────────────────────────────────── */
+var sheet=document.getElementById("sheet"), panel=document.getElementById("panel");
+function openSheet(html){
+  panel.innerHTML=html;
+  sheet.classList.add("open");
+  sheet.setAttribute("aria-hidden","false");
+  var first=panel.querySelector("button,textarea,input");
+  if(first) try{first.focus({preventScroll:true});}catch(e){}
+}
+function closeSheet(){
+  sheet.classList.remove("open");
+  sheet.setAttribute("aria-hidden","true");
+  panel.innerHTML="";
+}
+var toastEl=document.getElementById("toast"), toastT=null;
+function toast(msg){
+  toastEl.textContent=msg;
+  toastEl.classList.add("on");
+  clearTimeout(toastT);
+  toastT=setTimeout(function(){toastEl.classList.remove("on");},2200);
+}
+
+/* ── 시트 내용 ──────────────────────────────────────── */
+function openContestSheet(){
+  var h='<div class="sh-head"><h2>대회 바꾸기</h2><button class="x" data-act="close-sheet" aria-label="닫기">✕</button></div>'+
+    '<p class="note" style="margin-bottom:12px">두 대회는 업무·수상 인원·설정을 따로 저장합니다.</p>';
+  Object.keys(CONTESTS).forEach(function(id){
+    var c=CONTESTS[id], cs=S.contests[id], on=(S.active===id);
+    h+='<button class="opt '+(on?"on":"")+'" data-act="pick-contest" data-id="'+id+'">'+
+      '<span class="radio" aria-hidden="true"></span>'+
+      '<span class="oi"><b>'+esc(c.name)+'</b><span>'+fmtDate(cs.date)+
+        (c.tentative?" 가안":"")+' · '+(c.kind||"")+'</span></span>'+
+      '<span class="oa">수상 '+awardTotal(id)+'명</span></button>';
+  });
+  h+='<p class="note">수상 인원은 대회별 프리셋입니다 — 수원화성 11명, 시니어 13명.</p>';
+  openSheet(h);
+}
+function openTask(id){
+  var t=TASKS.filter(function(x){return x.id===id;})[0]; if(!t) return;
+  var st=stInfo(t);
+  var h='<div class="sh-head"><div style="flex:1"><span class="tid">'+t.id+'</span>'+
+      '<h2>'+esc(t.title)+'</h2></div><button class="x" data-act="close-sheet" aria-label="닫기">✕</button></div>'+
+    '<div class="tags"><span class="tag">P'+t.ph+' '+PHASES[t.ph].name+'</span>'+
+      '<span class="tag">'+AIS[t.ai].g+' '+t.ai+'</span><span class="tag">'+esc(t.person)+'</span>'+
+      '<span class="tag">'+dueText(t)+'</span>'+
+      (st.late?'<span class="tag" style="color:#FFA8A2;border-color:rgba(255,139,132,.4)">지남</span>':'')+'</div>'+
+    '<div class="blk"><h3>🤖 AI가 하는 일 — '+t.ai+'</h3><p>'+esc(t.out)+'</p></div>'+
+    '<div class="blk"><h3>🙋 사람에게 보낼 지시 — '+esc(t.person)+'</h3>'+
+      '<p>마감 '+dueLong(t)+'<br>완료 기준: '+esc(t.goal)+'</p>'+
+      '<button class="btn primary" data-act="copy" data-id="'+t.id+'">지시문 복사</button></div>'+
+    '<div class="blk"><h3>상태</h3><div class="segbtns">'+
+      Object.keys(ST).map(function(k){
+        return '<button class="'+(st.key===k?"on":"")+'" data-act="set-status" data-id="'+t.id+'" data-st="'+k+'">'+ST[k].label+'</button>';
+      }).join("")+'</div>'+
+      '<p class="note">상태를 누르면 바로 저장됩니다. 회장님 결정이 필요하면 ‘결정 대기’로 두세요.</p></div>';
+  openSheet(h);
+}
+function openCopy(id){
+  var t=TASKS.filter(function(x){return x.id===id;})[0]; if(!t) return;
+  var txt=instruction(t);
+  openSheet('<div class="sh-head"><div style="flex:1"><span class="tid">'+t.id+'</span>'+
+      '<h2>지시문 — '+esc(t.person)+'</h2></div><button class="x" data-act="close-sheet" aria-label="닫기">✕</button></div>'+
+    '<p class="note" style="margin-bottom:8px">아래 글을 복사해 카톡·문자에 붙여넣으세요. 앱이 자동으로 보내지는 않습니다.</p>'+
+    '<textarea class="ins" id="insText" readonly aria-label="복사할 지시문">'+esc(txt)+'</textarea>'+
+    '<div class="btnrow"><button class="btn primary" data-act="do-copy">복사</button>'+
+      '<button class="btn" data-act="sent" data-id="'+t.id+'">보낸 뒤 ‘회신 대기’로</button></div>'+
+    '<p class="note" style="margin-top:10px">서명은 설정의 명의(— '+esc(S.chair.name)+')가 붙습니다.</p>');
+  setTimeout(function(){ var ta=document.getElementById("insText"); if(ta){ ta.focus(); } },60);
+}
+function openAward(){
+  var c=contest(), cs=cstate();
+  var h='<div class="sh-head"><div style="flex:1"><h2>상장 1매 견본</h2>'+
+      '<p class="note">실제 인쇄 전 이름·등급·직인 위치를 확인합니다.</p></div>'+
+      '<button class="x" data-act="close-sheet" aria-label="닫기">✕</button></div>';
+  h+='<div class="award-paper"><div class="ap-kicker">'+esc(c.name)+'</div>'+
+    '<div class="ap-title">상 장</div>'+
+    '<div class="ap-grade">대상</div>'+
+    '<div class="ap-name">성명 김○○</div>'+
+    '<p class="ap-rec">위 사람은 <b>'+esc(c.name)+'</b>에서<br>뛰어난 시낭송으로 감동을 주었으므로<br>이 상장을 드립니다.</p>'+
+    '<div class="ap-date">'+fmtDate(cs.date)+'</div>'+
+    '<div class="ap-sign">'+esc(chairLabel())+
+      '<span class="seal">'+(S.chair.seal?'<img src="'+S.chair.seal+'" alt="직인">':'직인<br>자리')+'</span></div>'+
+    '<div class="ap-no">발급번호 '+c.id+'-'+c.round+'-A-001 · 직인 위치 오른쪽 아래 45mm</div>'+
+    '<div class="cut"></div></div>'+
+    '<p class="note paper-note">점선은 직인 위치 가이드입니다 — 인쇄 후 잘라냅니다. 상장은 총 '+awardTotal()+'매(예비 2매 별도)입니다.</p>'+
+    '<div class="btnrow"><button class="btn" data-act="close-sheet">닫기</button></div>';
+  openSheet(h);
+}
+
+/* ── 복사 ───────────────────────────────────────────── */
+function doCopy(txt,label){
+  function fallback(){
+    var ta=document.getElementById("insText");
+    if(ta){ ta.focus(); ta.select(); ta.setSelectionRange(0,ta.value.length); }
+    var ok=false;
+    try{ ok=document.execCommand("copy"); }catch(e){ ok=false; }
+    toast(ok?(label||"복사했습니다 — 카톡에 붙여넣으세요"):"복사가 막혔습니다. 글을 길게 눌러 직접 복사해 주세요.");
+  }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(function(){
+      toast(label||"복사했습니다 — 카톡에 붙여넣으세요");
+    }).catch(fallback);
+  } else fallback();
+}
+
+/* ── 온보딩 ─────────────────────────────────────────── */
+var OB_SLIDE=0;
+function obHTML(i){
+  var arts=[
+    '<div class="mini7">'+PHASES.map(function(p,k){
+      return '<div class="'+(p.n===3?"gold":"")+'" style="--h:'+(2+(k*2)%5)+'">P'+p.n+'</div>';
+    }).join("")+'</div>'+
+    '<p class="note" style="text-align:center;color:var(--ink2);font-weight:700">73개의 일 · 7단계 · 담당 AI 9 + 사람 9</p>',
+    '<div class="ob-dec"><b>● 상장을 사전 인쇄할까요, 당일 출력할까요</b><span>권장: 이름 빈칸으로 사전 인쇄 → 당일 이름만 출력</span></div>'+
+    '<div class="ob-dec" style="border-color:var(--line);background:#0F1828"><b style="color:var(--ink2)">● 대회 날짜를 확정해 주세요</b><span>넣는 순간 73개 업무의 마감일이 붙습니다</span></div>',
+    '<div class="ob-copy"><span class="fake">지시문 복사</span><span class="arrow">→</span>'+
+      '<span class="ob-bubble" style="flex:1">사장님, 이번 대회 인쇄물 발주드립니다…<br><b style="color:var(--gold)">— 정인성</b></span></div>'+
+    '<p class="note" style="text-align:center;color:var(--ink2);font-weight:700">복사해서 카톡에 붙여넣기만 하면 됩니다</p>'
+  ];
+  var titles=[
+    '대회 하나를 <em>73개의 일</em>로 나눠 두었습니다',
+    '결정이 필요한 것만 <em>올라옵니다</em>',
+    '사람에게 보낼 글은 <em>복사해서</em> 붙여넣기만'
+  ];
+  var subs=[
+    '7단계로 놓여 있고, 회장님 앞에는 오늘 할 일 3개만 남습니다.',
+    '73건을 다 보지 않으셔도 됩니다. 판단이 필요한 것만 한 줄로 올립니다.',
+    '앱은 글을 만들어 줄 뿐, 보내지는 않습니다. 보낸 뒤 체크만 하세요.'
+  ];
+  var last = (i===2);
+  return '<div class="ob-card">'+
+    '<p class="ob-kicker">'+(i+1)+' / 3 · 처음 3분</p>'+
+    '<div class="ob-art">'+arts[i]+'</div>'+
+    '<h2>'+titles[i]+'</h2><p>'+subs[i]+'</p>'+
+    '<div class="ob-dots">'+[0,1,2].map(function(k){return '<i class="'+(k===i?"on":"")+'"></i>';}).join("")+'</div>'+
+    (last?
+      '<div class="ob-cta"><button class="btn" data-act="ob-browse">제16회 기록 둘러보기</button>'+
+      '<button class="btn primary" data-act="ob-start">내 대회 시작</button></div>'
+     :
+      '<div class="ob-cta"><button class="btn primary block" data-act="ob-next">다음</button></div>')+
+    '<p class="ob-foot">'+(last?'둘러보기는 연습 배지로 열려 실제 데이터와 섞이지 않습니다.':'건너뛰기는 오른쪽 위에 있습니다.')+'</p>'+
+  '</div>';
+}
+function openOnboard(){
+  OB_SLIDE=0;
+  var el=document.getElementById("onboard");
+  el.innerHTML='<div class="ob-top"><div class="ob-brand"><span class="logo" aria-hidden="true">'+micSVG()+'</span>시낭송대회 AI 지휘본부</div>'+
+    '<button class="ob-skip" data-act="ob-skip">건너뛰기</button></div>'+obHTML(0);
+  el.classList.add("open"); el.setAttribute("aria-hidden","false");
+}
+function obGo(n){
+  OB_SLIDE=n;
+  var el=document.getElementById("onboard");
+  el.innerHTML='<div class="ob-top"><div class="ob-brand"><span class="logo" aria-hidden="true">'+micSVG()+'</span>시낭송대회 AI 지휘본부</div>'+
+    '<button class="ob-skip" data-act="ob-skip">건너뛰기</button></div>'+obHTML(n);
+}
+function closeOnboard(){
+  S.onboarded=true; save();
+  var el=document.getElementById("onboard");
+  el.classList.remove("open"); el.setAttribute("aria-hidden","true"); el.innerHTML="";
+}
+
+/* ══ B2 · 문서함 ════════════════════════════════════ */
+var JUDGE_ITEMS = [
+  ["발음·발성",20,"표준 발음, 또렷함, 소리의 크기와 지속"],
+  ["시의 이해·해석",20,"시인이 말한 것을 자기 것으로 읽었는가"],
+  ["감정·표현",20,"감정의 진폭과 절제, 과장 없음"],
+  ["전달력·호흡",20,"끊기·호흡·속도, 듣는 사람에게 닿는가"],
+  ["무대 태도",20,"자세·시선·복장·마이크 사용"]
+];
+var DOCS = {
+  program:{no:"①",name:"대회 순서지",desc:"표지·인사말·식순·경연 순서·심사위원·안내",land:false,filters:null},
+  badges:{no:"②",name:"명찰",desc:"참가자·심사위원·내빈·스태프 · A4 8매 · 재단선",land:false,
+    filters:[["all","전체"],["participants","참가자"],["judges","심사위원"],["guests","내빈"],["staff","스태프"]]},
+  seats:{no:"③",name:"좌석번호표",desc:"대기번호·성명·작품 · A4 4분할 · 접이 텐트형",land:false,
+    filters:[["all","전체"],["participants","참가자 대기석"],["judges","심사위원석"],["guests","VIP석"]]},
+  score:{no:"④",name:"심사위원 채점표",desc:"심사위원 1인당 1매 · 5항목 100점 · 서명란",land:false,filters:null},
+  tally:{no:"⑤",name:"심사 집계표",desc:"위원별 점수 · 최고·최저 제외 · 평균·순위·등급",land:true,filters:null},
+  charter:{no:"§",name:"정관",desc:"수원시낭송가협회 정관 원문 · 2011 제정 / 2017 개정",land:false,filters:null,org:true}
+};
+
+function rNow(){ return S.rosters[S.active] || {participants:[],judges:[],guests:[],staff:[],seed:true}; }
+function docEvent(){
+  var c=contest(), cs=cstate(), cv0=(c.venue||"");
+  var venue=(cs.venue||cv0);
+  if(venue.indexOf("확인 중")>=0) venue="";          // 예전에 저장된 '확인 중' 값은 버리고
+  if(!venue && cv0.indexOf("확인 중")<0) venue=cv0;   // 대회 기본 장소로 대체
+  var addr=(venue && cv0 && venue===cv0) ? (c.addr||"") : "";   // 기본 장소일 때만 주소 표시
+  return {name:c.name, short:c.short, round:c.round, date:cs.date, dateText:fmtDate(cs.date),
+    venue:venue, addr:addr, start:(cs.start||"14:00"),
+    org:(S.chair.org||"수원시낭송가협회"), chair:S.chair.name, phone:S.chair.phone||""};
+}
+function tAt(hhmm, addMin){
+  var p=String(hhmm||"14:00").split(":"), h=+p[0], m=+p[1], t=h*60+m+(addMin||0);
+  t=(t%1440+1440)%1440;
+  return pad(Math.floor(t/60))+":"+pad(t%60);
+}
+function kTime(hhmm){
+  var p=String(hhmm||"14:00").split(":"), h=+p[0], m=+p[1];
+  var ap=(h<12?"오전":"오후"), hh=h%12; if(hh===0) hh=12;
+  return ap+" "+hh+"시"+(m?" "+m+"분":"");
+}
+function printMark(){
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+
+    '<rect x="9" y="2.4" width="6" height="11.2" rx="3"/><path d="M5.4 11.2a6.6 6.6 0 0 0 13.2 0M12 17.8V21.2M8.8 21.2h6.4"/></svg>';
+}
+function pHead(e){
+  return '<div class="phead"><div><p class="org">'+esc(e.org)+'</p><h1>'+esc(e.name)+'</h1></div>'+
+    '<div class="pm">'+esc(e.dateText)+'<br>'+esc(e.venue||"장소 확인 중")+'</div></div>';
+}
+function pFoot(e,right){
+  return '<div class="pfoot"><span>'+esc(e.name)+'</span><span>'+esc(right||e.org)+' · '+esc(e.chair)+'</span></div>';
+}
+function seedLine(){
+  return rNow().seed ? '<p class="pnote" style="color:#A2762A">※ 예시 명단입니다 — 인쇄 전에 문서함 &gt; 명단 편집에서 실제 명단으로 바꾸세요.</p>' : "";
+}
+
+/* ① 순서지 */
+function docProgram(){
+  var e=docEvent(), r=rNow(), n=r.participants.length, pages=[];
+  var singStart=30, singEnd=30+n*3, brk=singEnd+15, aw=brk+10;
+
+  pages.push('<section class="paper cover" data-doc="program"><div class="cframe"></div>'+
+    '<div class="cmark">'+printMark()+'</div>'+
+    '<p class="corg">'+esc(e.org)+'</p>'+
+    '<p class="cround">제'+e.round+'회</p>'+
+    '<h1>'+esc(e.name.replace(/^제\s*\d+\s*회\s*/,""))+'</h1>'+
+    '<p class="cen">POETRY RECITATION CONTEST</p>'+
+    '<div class="crule"></div>'+
+    '<p class="cwhen">'+esc(e.dateText)+" "+esc(kTime(e.start))+'</p>'+
+    '<p class="cwhere">'+esc(e.venue||"장소 확인 중")+'</p>'+
+    '<p class="cbot">주최 · 주관　'+esc(e.org)+'　|　회장 '+esc(e.chair)+'</p>'+
+  '</section>');
+
+  var paras=[
+    "시를 사랑하는 마음 앞에서 계절은 잠시 힘을 잃습니다. 바쁜 일상을 내려놓고 시 한 편에 마음을 실어 오신 참가자 여러분, 진심으로 환영합니다.",
+    "올해로 "+e.round+"번째를 맞는 "+esc(e.name.replace(/^제\s*\d+\s*회\s*/,""))+"은 나이를 뛰어넘은 목소리의 힘을 확인하는 자리입니다. 한 편의 시를 온전히 내 것으로 만들기까지의 시간, 그 시간이 목소리에 배어 오늘 무대에서 피어납니다. 저는 결과보다 그 과정이 더 귀하다고 믿습니다.",
+    "좋은 낭송은 시를 소리로 옮기는 일이 아니라, 시인의 마음을 듣는 사람의 가슴에 다시 심는 일입니다. 오늘 무대에 오르시는 모든 분의 목소리가 누군가의 하루를 위로하기를 바랍니다.",
+    "시 한 편을 소리로 만나면 글이 살아 숨을 쉽니다. 오늘 이 자리에서 여러분의 목소리가 시의 숨결이 되어 흐를 것입니다. 부디 마음 편히, 준비해 오신 그대로 들려주십시오.",
+    "또한 오늘의 자리가 낯선 이웃끼리도 인사를 나누는 따뜻한 만남이 되기를 바랍니다. 대회가 끝난 뒤에도 시를 매개로 이어지는 인연이 오래 남기를 기원합니다.",
+    "바쁘신 가운데 자리를 빛내 주신 내빈 여러분, 공정한 심사로 자리를 지켜 주실 심사위원 여러분, 그리고 무대 뒤에서 손발을 맞춰 주신 진행·스태프 여러분께 깊이 감사드립니다."
+  ];
+  pages.push('<section class="paper" data-doc="program">'+pHead(e)+
+    '<div class="pbody"><h2 class="ptitle">인 사 말</h2>'+
+    paras.map(function(p){return '<p class="pp">'+p+'</p>';}).join("")+
+    '<p class="psign">'+esc(e.dateText)+'<br><b>'+esc(e.org)+" 회장 "+esc(e.chair)+'</b></p></div>'+
+    pFoot(e)+'</section>');
+
+  function row(no,t,dur,what,who){
+    return '<tr><td class="c">'+no+'</td><td class="c">'+t+'</td><td>'+what+'</td>'+
+      '<td class="c">'+dur+'</td><td class="c">'+esc(who)+'</td></tr>';
+  }
+  pages.push('<section class="paper" data-doc="program">'+pHead(e)+
+    '<div class="pbody"><h2 class="ptitle">식 순</h2>'+
+    '<table class="pt rows" style="--row:10.6mm"><colgroup><col style="width:9mm"><col style="width:19mm"><col><col style="width:15mm"><col style="width:28mm"></colgroup>'+
+    '<thead><tr><th>순서</th><th>시간</th><th>내용</th><th>소요</th><th>담당</th></tr></thead><tbody>'+
+    '<tr class="grp"><td colspan="5">1부 · 개회식</td></tr>'+
+    row(1,tAt(e.start,0),"3분","개회 선언","사회자")+
+    row(2,tAt(e.start,3),"2분","국민의례","무대 담당")+
+    row(3,tAt(e.start,5),"4분","대회 취지·내빈 소개","사회자")+
+    row(4,tAt(e.start,9),"3분","축 사","내빈")+
+    row(5,tAt(e.start,12),"5분","심사위원 소개·심사기준 안내","심사위원장")+
+    row(6,tAt(e.start,17),"5분","초대 시낭송","초대 낭송자")+
+    '<tr class="grp"><td colspan="5">2부 · 본선 경연</td></tr>'+
+    row(7,tAt(e.start,singStart),n*3+"분","참가자 낭송 (1~"+n+"번, 1인 3분 이내)","참가자·사회자")+
+    row(8,tAt(e.start,singEnd),"15분","휴식 · 심사 집계","심사위원장")+
+    '<tr class="grp"><td colspan="5">3부 · 축하공연·시상식</td></tr>'+
+    row(9,tAt(e.start,brk),"10분","축하공연","초대 연주자")+
+    row(10,tAt(e.start,aw),"20분","시 상 (대상·금상·은상·동상·장려상)","사회자")+
+    row(11,tAt(e.start,aw+20),"10분","기념촬영","사진 담당")+
+    row(12,tAt(e.start,aw+30),"3분","폐회 · 안내","사회자")+
+    '</tbody></table>'+
+    '<p class="lbl">대회 개요</p>'+
+    '<p class="pp" style="font-size:9.4pt;line-height:1.85">'+
+      esc(e.name)+'은 시를 소리로 만나는 자리입니다. 참가자 한 분 한 분이 준비한 시 한 편을 3분 이내로 낭송하고, 심사위원 '+r.judges.length+
+      '인이 발음·발성, 시의 이해·해석, 감정·표현, 전달력·호흡, 무대 태도의 다섯 항목으로 심사합니다. 본선 경연 뒤에는 축하공연과 시상식이 이어집니다.'+
+    '</p>'+
+    '<p class="pnote">※ 시간은 진행에 따라 조정될 수 있습니다. 낭송 순서는 당일 접수 상황에 따라 바뀔 수 있습니다.</p></div>'+
+    pFoot(e)+'</section>');
+
+  pages.push('<section class="paper" data-doc="program">'+pHead(e)+
+    '<div class="pbody"><h2 class="ptitle sm">본선 참가자 · 경연 순서</h2>'+
+    '<table class="pt rows" style="--row:'+(n>22?"8.2mm":(n>18?"9.4mm":"11mm"))+'"><colgroup><col style="width:12mm"><col style="width:26mm"><col><col style="width:26mm"><col style="width:24mm"></colgroup>'+
+    '<thead><tr><th>순번</th><th>성명</th><th>작품</th><th>시인</th><th>소속</th></tr></thead><tbody>'+
+    (r.participants.length? r.participants.map(function(p){
+      return '<tr><td class="c">'+p.no+'</td><td class="c">'+esc(p.name)+'</td><td>'+esc(p.poem)+
+        '</td><td class="c">'+esc(p.poet)+'</td><td class="c">'+esc(p.org)+'</td></tr>';
+    }).join("") : '<tr><td colspan="5" class="c">참가자 명단이 비어 있습니다 — 문서함 &gt; 명단 편집에서 등록하세요.</td></tr>')+
+    '</tbody></table>'+
+    '<p class="pnote">※ 낭송 시간은 1인 3분 이내입니다. 참가자는 대회 시작 30분 전까지 접수해 주십시오.</p>'+
+    seedLine()+'</div>'+
+    pFoot(e)+'</section>');
+
+  pages.push('<section class="paper" data-doc="program">'+pHead(e)+
+    '<div class="pbody"><h2 class="ptitle sm">심사위원</h2>'+
+    '<table class="pt rows" style="--row:10mm"><colgroup><col style="width:30mm"><col style="width:34mm"><col></colgroup>'+
+    '<thead><tr><th>구분</th><th>성명</th><th>소속</th></tr></thead><tbody>'+
+    (r.judges.length? r.judges.map(function(j){
+      return '<tr><td class="c">'+esc(j.role||"심사위원")+'</td><td class="c" style="font-weight:700">'+esc(j.name)+
+        '</td><td>'+esc(j.org)+'</td></tr>';
+    }).join("") : '<tr><td colspan="3" class="c">심사위원 명단이 비어 있습니다.</td></tr>')+
+    '</tbody></table>'+
+    '<h2 class="ptitle sm" style="margin-top:6mm">심사 기준</h2>'+
+    '<table class="pt rows" style="--row:10mm"><colgroup><col style="width:38mm"><col style="width:16mm"><col></colgroup>'+
+    '<thead><tr><th>항목</th><th>배점</th><th>보는 것</th></tr></thead><tbody>'+
+    JUDGE_ITEMS.map(function(it){return '<tr><td class="c">'+it[0]+'</td><td class="c">'+it[1]+
+      '</td><td style="font-size:8.6pt">'+it[2]+'</td></tr>';}).join("")+
+    '<tr><td class="c" style="font-weight:800">합 계</td><td class="c" style="font-weight:800">100</td>'+
+      '<td style="font-size:8.4pt">위원별 합계 100점 만점</td></tr>'+
+    '</tbody></table>'+
+    '<p class="pnote">집계: 위원 '+r.judges.length+'인의 점수에서 최고 1개·최저 1개를 제외하고, 남은 점수의 평균(소수 둘째 자리)으로 순위를 정합니다. 동점이면 최고점이 높은 순, 그래도 같으면 참가번호 순입니다.</p>'+
+    '<h2 class="ptitle sm" style="margin-top:6mm">시상 내역</h2>'+
+    '<table class="pt rows" style="--row:9.4mm"><colgroup><col style="width:34mm"><col style="width:22mm"><col></colgroup>'+
+    '<thead><tr><th>등급</th><th>인원</th><th>부상</th></tr></thead><tbody>'+
+    GRADE_ORDER.map(function(g){
+      return '<tr><td class="c" style="font-weight:700">'+g+'</td><td class="c">'+(+cstate().awards[g]||0)+'명</td>'+
+        '<td style="font-size:8.4pt">'+(g==="장려상"?"상장":"상장·꽃다발·코사지")+'</td></tr>';
+    }).join("")+
+    '<tr><td class="c" style="font-weight:800">합 계</td><td class="c" style="font-weight:800">'+awardTotal()+'명</td><td></td></tr>'+
+    '</tbody></table></div>'+
+    pFoot(e)+'</section>');
+
+  pages.push('<section class="paper" data-doc="program">'+pHead(e)+
+    '<div class="pbody"><h2 class="ptitle sm">오시는 길 · 안내</h2>'+
+    '<table class="pt"><tbody>'+
+    '<tr><td class="k">일시</td><td>'+esc(e.dateText)+" "+esc(kTime(e.start))+'</td></tr>'+
+    '<tr><td class="k">장소</td><td>'+esc(e.venue||"장소 확인 중")+'</td></tr>'+
+    (e.addr?'<tr><td class="k">주소</td><td>'+esc(e.addr)+'</td></tr>':'')+
+    '<tr><td class="k">주최·주관</td><td>'+esc(e.org)+'</td></tr>'+
+    '<tr><td class="k">문의</td><td>'+(e.phone? esc(e.phone) : esc(e.org)+" 사무국")+'</td></tr>'+
+    '</tbody></table>'+
+    (e.addr?'<p class="lbl">교통 안내</p><p class="pp" style="font-size:9.4pt;line-height:1.8;text-align:left">'+
+      '지하철 1호선 수원역 7번 출구에서 88·720-2번 버스로 ‘경기상상캠퍼스’ 또는 ‘경기도기숙사’ 정류장 하차, 도보 2분. '+
+      '행사장은 캠퍼스 안 ‘교육1964’ 건물의 컨퍼런스홀입니다(정문 안내판 참조). '+
+      '자가용은 캠퍼스 안 주차장(100대)을 이용하실 수 있으나 당일 혼잡할 수 있습니다. 택시는 ‘경기상상캠퍼스(구 서울대 농생대 후문)’로 말씀하십시오.</p>':'')+
+    '<p class="lbl">참가자 유의사항</p><ol class="pol">'+
+    '<li>대회 시작 30분 전까지 접수처에서 확인해 주십시오.</li>'+
+    '<li>낭송은 1인 3분 이내이며, 시간을 초과하면 감점될 수 있습니다.</li>'+
+    '<li>반주·효과음이 필요한 경우 사전에 음원을 제출해 주십시오.</li>'+
+    '<li>무대에서는 마이크 사용에 유의하고, 낭송 중 이동은 삼가 주십시오.</li>'+
+    '<li>주차 공간이 넉넉하지 않으니 대중교통 이용을 권합니다.</li>'+
+    '</ol>'+
+    '<p class="lbl">관람 안내</p><ol class="pol">'+
+    '<li>경연 중에는 휴대전화를 무음으로 해 주십시오.</li>'+
+    '<li>촬영은 가능하나 플래시·이동 촬영은 삼가 주십시오.</li>'+
+    '<li>시상식까지 자리를 지켜 주시면 큰 힘이 됩니다.</li>'+
+    '</ol></div>'+pFoot(e)+'</section>');
+  return pages;
+}
+
+/* ② 명찰 */
+function badgeItems(f){
+  f=f||"all"; var r=rNow(), out=[], c=contest();
+  if(f==="all"||f==="participants") r.participants.forEach(function(p){
+    out.push({role:"참가자", no:p.no, name:p.name, org:p.org, sub:(p.poem? p.poem+(p.poet?" · "+p.poet:""):""), ev:c.short});
+  });
+  if(f==="all"||f==="judges") r.judges.forEach(function(j){
+    out.push({role:(j.role||"심사위원"), no:"", name:j.name, org:j.org, sub:"", ev:c.short});
+  });
+  if(f==="all"||f==="guests") r.guests.forEach(function(g){
+    out.push({role:"내빈", no:"", name:g.name, org:g.org, sub:"", ev:c.short});
+  });
+  if(f==="all"||f==="staff") r.staff.forEach(function(s){
+    out.push({role:"스태프", no:"", name:s.name, org:s.org, sub:"", ev:c.short});
+  });
+  return out;
+}
+function docBadges(f){
+  var e=docEvent(), items=badgeItems(f||"all"), pages=[], PER=8;
+  for(var i=0;i<items.length;i+=PER){
+    var chunk=items.slice(i,i+PER);
+    pages.push('<section class="paper" data-doc="badges">'+pHead(e)+
+      '<div class="pbody"><div class="pbgrid">'+chunk.map(function(it){
+        return '<div class="pbcell"><div class="clip"></div>'+
+          '<div class="brow"><span class="role">'+esc(it.role)+(it.no?" "+it.no:"")+'</span>'+
+          '<span class="ev">'+esc(it.ev)+'</span></div>'+
+          '<div class="pbmid"><div class="bnm">'+esc(it.name)+'</div>'+
+          '<div class="borg">'+esc(it.org)+'</div>'+
+          (it.sub?'<div class="bpoem">'+esc(it.sub)+'</div>':'')+'</div>'+
+          '<div class="bfoot">'+esc(e.org)+'</div></div>';
+      }).join("")+'</div>'+seedLine()+'</div>'+pFoot(e)+'</section>');
+  }
+  if(!pages.length) pages.push('<section class="paper" data-doc="badges">'+pHead(e)+
+    '<div class="pbody"><p class="pnote">명찰로 만들 명단이 없습니다 — 문서함 &gt; 명단 편집에서 등록하세요.</p></div>'+pFoot(e)+'</section>');
+  return pages;
+}
+
+/* ③ 좌석번호표 */
+function seatItems(f){
+  f=f||"all"; var r=rNow(), c=contest(), out=[];
+  if(f==="all"||f==="participants") r.participants.forEach(function(p){
+    out.push({zone:"본선 대기석", no:String(p.no), name:p.name, org:p.org,
+      poem:(p.poem? p.poem+(p.poet?" · "+p.poet:""):""), ev:c.short});
+  });
+  if(f==="all"||f==="judges") r.judges.forEach(function(j){
+    out.push({zone:"심사위원석", no:"", name:j.name, org:j.org, poem:(j.role||"심사위원"), ev:c.short});
+  });
+  if(f==="all"||f==="guests") r.guests.forEach(function(g){
+    out.push({zone:"VIP석", no:"", name:g.name, org:g.org, poem:"내빈", ev:c.short});
+  });
+  return out;
+}
+function docSeats(f){
+  var e=docEvent(), items=seatItems(f||"all"), pages=[], PER=4;
+  for(var i=0;i<items.length;i+=PER){
+    var chunk=items.slice(i,i+PER);
+    pages.push('<section class="paper" data-doc="seats">'+pHead(e)+
+      '<div class="pbody"><div class="sgrid">'+chunk.map(function(it){
+        return '<div class="seat"><div class="zone">'+esc(it.zone)+'</div>'+
+          (it.no?'<div class="num">'+esc(it.no)+'</div>':'')+
+          '<div class="nm'+(it.no?'':' big')+'">'+esc(it.name)+'</div>'+
+          (it.poem?'<div class="poem">'+esc(it.poem)+'</div>':'')+
+          '<div class="org">'+esc(it.org)+'</div>'+
+          '<div class="evb">'+esc(it.ev)+'</div>'+
+          '<div class="fold">'+esc(it.no? it.no+" · "+it.name : it.zone+" · "+it.name)+'</div></div>';
+      }).join("")+'</div>'+
+      '<p class="pnote" style="text-align:center">가운데 점선을 접어 세우면 테이블 텐트로 쓰실 수 있습니다.</p>'+
+      seedLine()+'</div>'+pFoot(e)+'</section>');
+  }
+  if(!pages.length) pages.push('<section class="paper" data-doc="seats">'+pHead(e)+
+    '<div class="pbody"><p class="pnote">좌석번호표로 만들 명단이 없습니다.</p></div>'+pFoot(e)+'</section>');
+  return pages;
+}
+
+/* ④ 채점표 */
+function docScore(){
+  var e=docEvent(), r=rNow(), pages=[], n=Math.max(1,r.judges.length);
+  var np = Math.max(1, r.participants.length);
+  var rowH = Math.min(10.2, Math.max(6.8, Math.round(178/np*10)/10)) + "mm";
+  for(var k=0;k<n;k++){
+    var j=r.judges[k]||{name:"",org:"",role:"심사위원"};
+    pages.push('<section class="paper" data-doc="score">'+pHead(e)+
+      '<div class="pbody"><div class="shead"><div class="l"><b>심사위원 채점표</b><br>'+
+        '성명 <b>'+esc(j.name)+'</b>　·　'+esc(j.org)+'<br>구분 '+esc(j.role||"심사위원")+'</div>'+
+        '<div class="r">대회 '+esc(e.dateText)+'<br>장소 '+esc(e.venue||"확인 중")+'<br>위원 '+(k+1)+' / '+n+'</div></div>'+
+      '<div class="sheadd">각 항목 20점 만점, 합계 100점. 점수는 0~20 범위에서 적어 주십시오.</div>'+
+      '<table class="pt score-tbl" style="--row:'+rowH+'"><colgroup><col style="width:11mm"><col style="width:24mm"><col><col style="width:15mm"><col style="width:17mm"><col style="width:15mm"><col style="width:15mm"><col style="width:14mm"><col style="width:14mm"></colgroup>'+
+      '<thead><tr><th>번호</th><th>성명</th><th>작품</th><th>발음<br>발성</th><th>시의 이해<br>해석</th><th>감정<br>표현</th><th>전달력<br>호흡</th><th>무대<br>태도</th><th>합계</th></tr></thead><tbody>'+
+      (r.participants.length? r.participants.map(function(p){
+        return '<tr><td>'+p.no+'</td><td class="nm">'+esc(p.name)+'</td><td class="pm">'+esc(p.poem)+
+          '</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>';
+      }).join("") : '<tr><td colspan="9" class="pm">참가자 명단이 비어 있습니다.</td></tr>')+
+      '</tbody></table>'+
+      '<div class="signrow"><span>위와 같이 채점하였습니다.</span><span class="dt">'+esc(e.dateText)+'</span>'+
+        '<span>심사위원 <b>'+esc(j.name)+'</b></span><span class="line"></span><span>(서명)</span></div>'+
+      seedLine()+'</div>'+
+      pFoot(e)+'</section>');
+  }
+  return pages;
+}
+
+/* ⑤ 집계표 */
+function judgeCount(){ var r=rNow(); return Math.max(1,(r.judges&&r.judges.length)||cstate().judges||5); }
+function calcAvg(vals){
+  var n=vals.length, sum=0, i;
+  for(i=0;i<n;i++) sum+=vals[i];
+  if(n<=3) return {avg:Math.round(sum/n*100)/100, excl:[]};
+  var order=vals.map(function(v,i){return {v:v,i:i};}).sort(function(a,b){return a.v-b.v;});
+  var lo=order[0].i, hi=order[order.length-1].i;
+  var excl=[hi,lo].sort(function(a,b){return a-b;});
+  var s2=0,c=0;
+  for(i=0;i<n;i++) if(excl.indexOf(i)<0){ s2+=vals[i]; c++; }
+  return {avg:Math.round(s2/c*100)/100, excl:excl};
+}
+function scoreRows(){
+  var r=rNow(), n=judgeCount(), all=S.scores[S.active]||{};
+  var rows=r.participants.map(function(p){
+    var v=all[String(p.no)]||[], vals=[], complete=true;
+    for(var i=0;i<n;i++){
+      var x=(v[i]===null||v[i]===undefined||v[i]==="")?null:+v[i];
+      if(x===null||isNaN(x)){ complete=false; vals.push(null); } else vals.push(x);
+    }
+    var o={no:p.no,name:p.name,poem:p.poem,poet:p.poet,vals:vals,avg:null,excl:[],rank:null,grade:""};
+    if(complete){ var res=calcAvg(vals); o.avg=res.avg; o.excl=res.excl; }
+    return o;
+  });
+  var scored=rows.filter(function(x){return x.avg!==null;});
+  scored.sort(function(a,b){
+    if(b.avg!==a.avg) return b.avg-a.avg;
+    var ma=Math.max.apply(null,a.vals), mb=Math.max.apply(null,b.vals);
+    if(mb!==ma) return mb-ma;
+    return a.no-b.no;
+  });
+  var rank=0, prev=null;
+  scored.forEach(function(x,i){ if(prev===null||x.avg!==prev){ rank=i+1; prev=x.avg; } x.rank=rank; });
+  var bands=[];
+  GRADE_ORDER.forEach(function(g){ var k=+cstate().awards[g]||0; for(var i=0;i<k;i++) bands.push(g); });
+  scored.forEach(function(x,i){ if(i<bands.length) x.grade=bands[i]; });
+  return {rows:rows, scored:scored, bands:bands, judges:n};
+}
+function docTally(){
+  var e=docEvent(), t=scoreRows(), pages=[], n=t.judges;
+  var rowH = Math.min(7, Math.max(4.4, Math.round(126/Math.max(1,t.rows.length)*10)/10)) + "mm";
+  var ths='';
+  for(var i=0;i<n;i++) ths+='<th>위원'+(i+1)+'</th>';
+  var body = t.rows.length ? t.rows.map(function(x){
+    var cells='';
+    for(var i=0;i<n;i++){
+      var v=x.vals[i];
+      if(v===null) cells+='<td></td>';
+      else if(x.excl.indexOf(i)>=0) cells+='<td class="ex">('+v+')</td>';
+      else cells+='<td>'+v+'</td>';
+    }
+    return '<tr'+(x.rank===1?' class="top"':'')+'><td>'+x.no+'</td><td class="nm">'+esc(x.name)+'</td>'+
+      '<td class="pm">'+esc(x.poem)+'</td>'+cells+
+      '<td style="font-weight:800">'+(x.avg===null?'—':x.avg.toFixed(2))+'</td>'+
+      '<td>'+(x.rank||'—')+'</td><td class="gr">'+esc(x.grade||'—')+'</td></tr>';
+  }).join("") : '<tr><td colspan="'+(n+6)+'" class="pm">참가자 명단이 비어 있습니다.</td></tr>';
+  pages.push('<section class="paper land" data-doc="tally">'+pHead(e)+
+    '<div class="pbody"><h2 class="ptitle sm">심사 집계표 <span style="font-family:var(--kr);font-size:8pt;color:#666;letter-spacing:0">위원 '+n+'인 · 최고·최저 각 1개 제외</span></h2>'+
+    (S.demoScores&&S.demoScores[S.active]?'<p class="pnote" style="color:#A2762A;margin-bottom:1.5mm">※ 예시 점수로 계산된 화면입니다. 실제 대회 전에 점수를 지우고 인쇄하세요.</p>':'')+
+    '<table class="pt tally" style="--row:'+rowH+'"><colgroup><col style="width:10mm"><col style="width:26mm"><col><col style="width:12mm">'+
+    (function(){var s='';for(var i=0;i<n;i++) s+='<col style="width:12mm">';return s;})()+
+    '<col style="width:15mm"><col style="width:10mm"><col style="width:19mm"></colgroup>'+
+    '<thead><tr><th>번호</th><th>성명</th><th>작품</th>'+ths+'<th>평균</th><th>순위</th><th>수상 등급</th></tr></thead>'+
+    '<tbody>'+body+'</tbody></table>'+
+    '<div class="tallnote">· 괄호 ( )는 최고·최저로 제외된 점수입니다. 평균은 남은 '+(n>3?n-2:n)+'인의 평균(소수 둘째 자리)입니다.<br>'+
+      '· 수상 인원: '+GRADE_ORDER.map(function(g){return g+' '+(+cstate().awards[g]||0);}).join(" · ")+' — 합계 '+awardTotal()+'명.<br>'+
+      '· 동점 시: 최고점이 높은 순 → 참가번호 빠른 순. 위원장 서명 전에는 확정이 아닙니다.</div>'+seedLine()+
+    '<div class="signrow"><span>위와 같이 집계하였음을 확인합니다.</span><span class="dt">'+esc(e.dateText)+'</span>'+
+      '<span><b>'+esc(e.org)+' 회장 '+esc(e.chair)+'</b></span><span class="line"></span><span>(서명·인)</span></div></div>'+
+    pFoot(e)+'</section>');
+  return pages;
+}
+
+/* ⑥ 정관 (원문 — 임원 표기는 회장·부회장으로 통일) */
+function chArt(a){
+  var L=a.lines, out=[];
+  if(/^\d\)/.test(L[0])){   /* 조 제목 다음에 바로 1) 2) 항이 오는 조 — 제목을 따로 한 줄로 */
+    out.push('<p class="cart"><b class="ano">'+esc(a.no)+'</b>'+esc(a.t)+'</p>');
+    L.forEach(function(l){ out.push('<p class="cart sub">'+esc(l)+'</p>'); });
+  } else {
+    L.forEach(function(l,i){
+      var sub=/^\d\)/.test(l);
+      out.push('<p class="cart'+(sub?" sub":"")+'">'+
+        (i===0 ? '<b class="ano">'+esc(a.no)+'</b>'+esc(a.t)+" " : "")+esc(l)+'</p>');
+    });
+  }
+  return out.join("");
+}
+function chChapter(ch){
+  return '<h2 class="chp">'+esc(ch.name)+'</h2>'+ch.arts.map(chArt).join("");
+}
+function chFoot(){
+  return '<div class="pfoot"><span>수원시낭송가협회 정관</span><span>2011. 8. 3 제정 · 2017. 1. 25 개정</span></div>';
+}
+function docCharter(){
+  var C=CHARTER;
+  var head='<div class="chhead"><p class="corg">'+esc(C.title.replace(/\s*정관$/,""))+'</p>'+
+    '<h1>정 관</h1><p class="cdate">'+esc(C.enacted)+'<br>'+esc(C.amended)+'</p></div>';
+  var p1 = '<section class="paper" data-doc="charter">'+head+
+    '<div class="pbody">'+chChapter(C.chapters[0])+chChapter({name:C.chapters[1].name,arts:C.chapters[1].arts.slice(0,3)})+'</div>'+
+    chFoot()+'</section>';
+  var p2 = '<section class="paper" data-doc="charter">'+
+    '<div class="pbody">'+chChapter({name:C.chapters[1].name+" (계속)",arts:C.chapters[1].arts.slice(3)})+
+    chChapter(C.chapters[2])+'</div>'+
+    chFoot()+'</section>';
+  var p3 = '<section class="paper" data-doc="charter">'+
+    '<div class="pbody">'+chChapter(C.chapters[3])+chChapter(C.addendum)+'</div>'+
+    chFoot()+'</section>';
+  return [p1,p2,p3];
+}
+
+function buildDoc(id,f){
+  if(id==="program") return docProgram();
+  if(id==="badges") return docBadges(f||"all");
+  if(id==="seats") return docSeats(f||"all");
+  if(id==="score") return docScore();
+  if(id==="tally") return docTally();
+  if(id==="charter") return docCharter();
+  return [];
+}
+function docInfo(id){
+  var r=rNow();
+  if(id==="program") return "6쪽";
+  if(id==="badges"){ var n=badgeItems("all").length; return n+"매 · "+Math.max(1,Math.ceil(n/8))+"쪽"; }
+  if(id==="seats"){ var m=seatItems("all").length; return m+"매 · "+Math.max(1,Math.ceil(m/4))+"쪽"; }
+  if(id==="score") return Math.max(1,r.judges.length)+"매 · "+Math.max(1,r.judges.length)+"쪽";
+  if(id==="tally") return "1쪽 · A4 가로";
+  if(id==="charter") return "3쪽 · 2017. 1. 25 개정본";
+  return "";
+}
+
+/* 인쇄 미리보기 */
+var PV={doc:null, filter:"all", zoom:1};
+function setPageRule(land){
+  var st=document.getElementById("pvPageRule");
+  if(!st){ st=document.createElement("style"); st.id="pvPageRule"; document.head.appendChild(st); }
+  st.textContent="@media print{@page{size:A4 "+(land?"landscape":"portrait")+";margin:0}}";
+}
+function fitPapers(){
+  var wrap=document.querySelector("#printroot .pv-wrap"); if(!wrap) return;
+  var avail=Math.max(120, wrap.clientWidth-20);
+  var inners=wrap.querySelectorAll(".pv-inner");
+  for(var i=0;i<inners.length;i++){
+    var inn=inners[i], p=inn.firstChild, pg=inn.parentNode; if(!p) continue;
+    var w=p.offsetWidth||794, h=p.offsetHeight||1123;
+    var s=Math.min(1, avail/w)*PV.zoom;
+    inn.style.transform="scale("+s+")";
+    pg.style.width=Math.round(w*s)+"px";
+    pg.style.height=Math.round(h*s)+"px";
+  }
+}
+function openDoc(id, f){
+  var meta=DOCS[id]; if(!meta) return;
+  PV.doc=id; PV.filter = (f!==undefined) ? f : "all";
+  PV.zoom=1;
+  var pages=buildDoc(id,PV.filter);
+  var root=document.getElementById("printroot");
+  var chips = meta.filters ? '<div class="pv-filters">'+meta.filters.map(function(x){
+      return '<button class="'+(PV.filter===x[0]?"on":"")+'" data-act="pv-filter" data-v="'+x[0]+'">'+x[1]+'</button>';
+    }).join("")+'</div>' : '';
+  root.innerHTML=
+    '<div class="pv-bar"><div class="pvttl"><b>'+esc(meta.no+" "+meta.name)+'</b><span>'+pages.length+"쪽 · A4 "+(meta.land?"가로":"세로")+'</span></div>'+
+      '<button class="btn sm ghost" data-act="pv-close" aria-label="닫기">닫기</button>'+
+      '<div class="pv-row">'+
+        '<button class="btn sm ghost" data-act="pv-zoom" data-d="-1" aria-label="축소">−</button>'+
+        '<button class="btn sm ghost" data-act="pv-zoom" data-d="0" aria-label="화면 맞춤">맞춤</button>'+
+        '<button class="btn sm ghost" data-act="pv-zoom" data-d="1" aria-label="확대">＋</button>'+
+        '<button class="btn sm primary" data-act="pv-print">인쇄 · PDF 저장</button>'+
+      '</div>'+
+      chips+
+    '</div>'+
+    '<div class="pv-wrap">'+pages.map(function(h){return '<div class="pv-page"><div class="pv-inner">'+h+'</div></div>';}).join("")+
+      '<p class="pv-note">인쇄 대화상자에서 <b>대상: PDF로 저장</b>을 고르시면 PDF 파일이 됩니다. 여백은 ‘기본’ 또는 ‘없음’, 배율 100%로 두세요.</p></div>';
+  root.classList.add("open"); root.setAttribute("aria-hidden","false");
+  document.body.classList.add("pvlock");
+  setPageRule(!!meta.land);
+  fitPapers();
+}
+function closeDoc(){
+  var root=document.getElementById("printroot");
+  root.classList.remove("open"); root.setAttribute("aria-hidden","true"); root.innerHTML="";
+  document.body.classList.remove("pvlock");
+  setPageRule(false);
+}
+function pvZoom(d){
+  if(d===0) PV.zoom=1;
+  else PV.zoom=Math.max(.4, Math.min(2.2, PV.zoom*(d>0?1.3:0.77)));
+  fitPapers();
+}
+
+/* 문서함 화면 */
+function renderDocs(){
+  var e=docEvent(), r=rNow(), cs=cstate();
+  var h='<div class="board-title"><div><h1>문서함</h1><p>A4 인쇄 · PDF 저장</p></div></div>';
+  h+='<div class="card"><div class="ch"><h2>'+esc(contest().short)+'</h2><span class="side">'+esc(e.dateText)+'</span></div>'+
+    '<p class="note" style="color:var(--ink2);font-size:13.5px;line-height:1.6">'+esc(e.name)+'<br>'+
+    esc(kTime(e.start))+' · '+(e.venue?esc(e.venue):'<b class="gold">장소 미정</b> — 설정에서 넣으면 순서지·명찰에 들어갑니다.')+'</p>'+
+    '<div class="docstats"><span>참가 <b>'+r.participants.length+'</b>명</span><span>심사 <b>'+r.judges.length+'</b>인</span>'+
+      '<span>내빈 <b>'+r.guests.length+'</b>명</span><span>스태프 <b>'+r.staff.length+'</b>명</span>'+
+      '<span>수상 <b>'+awardTotal()+'</b>명</span></div>'+
+    '<div class="rowbtns" style="margin-top:11px">'+
+      '<button class="btn sm primary" data-act="tab" data-tab="roster">명단 편집</button>'+
+      '<button class="btn sm ghost" data-act="open-scores">채점 합계 입력</button></div></div>';
+  if(r.seed) h+='<div class="warnbox"><span aria-hidden="true">⚠</span><span><b>예시 명단</b>으로 만들어져 있습니다. 명단 편집에서 실제 참가자·심사위원으로 바꾸면 문서에 자동으로 반영됩니다.</span></div>';
+  if(!cs.date) h+='<div class="warnbox"><span aria-hidden="true">⚠</span><span>대회 날짜가 비어 있습니다. 설정에서 날짜를 넣어야 문서에 일시가 들어갑니다.</span></div>';
+
+  function docCard(k){
+    var m=DOCS[k];
+    return '<div class="doccard" data-doccard="'+k+'"><span class="dno" aria-hidden="true">'+m.no+'</span>'+
+      '<div class="dmain"><b>'+esc(m.name)+'</b><span>'+esc(m.desc)+'</span><i>'+esc(docInfo(k))+'</i>'+
+      '<button class="btn sm primary" data-act="open-doc" data-doc="'+k+'">미리보기 · 인쇄</button></div></div>';
+  }
+  h+='<div class="doclist">'+["program","badges","seats","score","tally"].map(docCard).join("")+'</div>';
+  h+='<div class="sec" style="margin-top:18px"><h2>협회 자료</h2>'+
+    '<div class="doclist">'+["charter"].map(docCard).join("")+'</div></div>';
+  h+='<p class="foot">미리보기는 휴대폰에서 A4 비율로 줄여 보여 줍니다. 실제 인쇄·PDF는 브라우저 인쇄 대화상자에서 ‘PDF로 저장’을 고르세요. 외부 프로그램 없이 이 앱 안에서 만듭니다.</p>';
+  return h;
+}
+
+/* 명단 편집 화면 */
+function rosterRow(group,item,i){
+  var idx=' data-rf="'+group+'.'+i+'.';
+  if(group==="participants"){
+    return '<div class="rrow" data-row="'+group+'-'+i+'"><div class="rh"><span class="rno">'+pad(item.no||(i+1))+'</span>'+
+      '<input type="text"'+idx+'name" value="'+esc(item.name)+'" placeholder="성명" aria-label="'+(i+1)+'번 성명">'+
+      '<button class="mini" data-act="move-row" data-g="'+group+'" data-i="'+i+'" data-d="-1" aria-label="위로">↑</button>'+
+      '<button class="mini" data-act="move-row" data-g="'+group+'" data-i="'+i+'" data-d="1" aria-label="아래로">↓</button>'+
+      '<button class="mini del" data-act="del-row" data-g="'+group+'" data-i="'+i+'" aria-label="삭제">✕</button></div>'+
+      '<div class="rgrid"><label><span class="rlab">소속</span><input type="text"'+idx+'org" value="'+esc(item.org)+'" placeholder="수원"></label>'+
+      '<label><span class="rlab">시 제목</span><input type="text"'+idx+'poem" value="'+esc(item.poem)+'" placeholder="진달래꽃"></label>'+
+      '<label><span class="rlab">시인</span><input type="text"'+idx+'poet" value="'+esc(item.poet)+'" placeholder="김소월"></label>'+
+      '<label><span class="rlab">연락처 (선택)</span><input type="tel"'+idx+'phone" value="'+esc(item.phone||"")+'" placeholder="010-0000-0000"></label></div></div>';
+  }
+  if(group==="judges"){
+    return '<div class="rrow" data-row="'+group+'-'+i+'"><div class="rh"><span class="rno">'+(i+1)+'</span>'+
+      '<input type="text"'+idx+'name" value="'+esc(item.name)+'" placeholder="성명" aria-label="심사위원 '+(i+1)+' 성명">'+
+      '<button class="mini del" data-act="del-row" data-g="'+group+'" data-i="'+i+'" aria-label="삭제">✕</button></div>'+
+      '<div class="rgrid"><label><span class="rlab">소속</span><input type="text"'+idx+'org" value="'+esc(item.org)+'" placeholder="시인"></label>'+
+      '<label><span class="rlab">구분</span><select'+idx+'role" aria-label="구분"><option value="심사위원"'+(item.role==="심사위원장"?"":" selected")+'>심사위원</option>'+
+      '<option value="심사위원장"'+(item.role==="심사위원장"?" selected":"")+'>심사위원장</option></select></label></div></div>';
+  }
+  return '<div class="rrow" data-row="'+group+'-'+i+'"><div class="rh"><span class="rno">'+(i+1)+'</span>'+
+    '<input type="text"'+idx+'name" value="'+esc(item.name)+'" placeholder="성명" aria-label="'+(i+1)+' 성명">'+
+    '<button class="mini" data-act="move-row" data-g="'+group+'" data-i="'+i+'" data-d="-1" aria-label="위로">↑</button>'+
+    '<button class="mini" data-act="move-row" data-g="'+group+'" data-i="'+i+'" data-d="1" aria-label="아래로">↓</button>'+
+    '<button class="mini del" data-act="del-row" data-g="'+group+'" data-i="'+i+'" aria-label="삭제">✕</button></div>'+
+    '<div class="rgrid"><label class="full"><span class="rlab">소속·직함</span><input type="text"'+idx+'org" value="'+esc(item.org)+'" placeholder="수원시의회 의장"></label></div></div>';
+}
+function renderRoster(){
+  var r=rNow();
+  var groups=[
+    {k:"participants",t:"참가자",note:"순서가 곧 경연 순번입니다",add:"참가자 추가",paste:"참가자 명단 붙여넣기"},
+    {k:"judges",t:"심사위원",note:"채점표·집계표의 위원 수가 됩니다",add:"심사위원 추가",paste:"심사위원 명단 붙여넣기"},
+    {k:"guests",t:"내빈",note:"명찰·VIP석에 들어갑니다",add:"내빈 추가",paste:"내빈 명단 붙여넣기"},
+    {k:"staff",t:"스태프",note:"진행·접수·무대 담당",add:"스태프 추가",paste:"스태프 명단 붙여넣기"}
+  ];
+  var h='<div class="board-title"><button class="btn sm ghost" data-act="tab" data-tab="docs" style="min-height:44px">← 문서함</button>'+
+    '<div><h1>명단</h1><p>'+esc(contest().short)+' · 참가 '+r.participants.length+'명 · 심사 '+r.judges.length+'인</p></div></div>';
+  h+='<p class="hint" style="margin:0 2px 12px">여기서 고치면 순서지·명찰·좌석번호·채점표·집계표에 바로 반영됩니다. 이 기기에만 저장됩니다.'+(r.seed?' <b class="gold" id="seedHint">(지금은 예시 명단입니다)</b>':'')+'</p>';
+  groups.forEach(function(g){
+    var arr=r[g.k]||[];
+    h+='<div class="rgroup"><b>'+g.t+' <span style="color:var(--muted);font-size:12px">'+arr.length+'</span></b><span>'+g.note+'</span></div>';
+    h+='<div class="rowbtns" style="margin-bottom:8px">'+
+      '<button class="btn sm primary" data-act="open-paste" data-g="'+g.k+'">'+g.paste+'</button>'+
+      '<button class="btn sm ghost" data-act="add-row" data-g="'+g.k+'">'+g.add+'</button></div>';
+    if(!arr.length) h+='<p class="empty" style="margin:0 2px 10px">아직 없습니다. 붙여넣기나 추가로 등록해 주세요.</p>';
+    arr.forEach(function(it,i){ h+=rosterRow(g.k,it,i); });
+    if(arr.length) h+='<div class="rowbtns" style="margin:0 0 6px"><button class="btn sm ghost" data-act="renumber" data-g="'+g.k+'">번호 다시 매기기</button>'+
+      '<button class="btn sm ghost" data-act="ask-clear" data-g="'+g.k+'">전체 지우기</button></div>';
+  });
+  h+='<p class="foot">엑셀에서 A~D열(성명·소속·작품·시인)을 복사해 붙이면 탭으로 나뉘어 한 번에 들어갑니다. 카톡은 줄마다 한 사람씩 “성명 소속 작품 시인” 순으로 적어 붙여넣어도 됩니다.</p>';
+  return h;
+}
+
+/* 붙여넣기 */
+var PASTE={group:"participants",rows:[]};
+function openPaste(group){
+  PASTE.group=group||"participants"; PASTE.rows=[];
+  var g=PASTE.group, t=(g==="participants"?"참가자":g==="judges"?"심사위원":g==="guests"?"내빈":"스태프");
+  var sample = g==="participants" ? "김영자\t수원\t진달래꽃\t김소월\n박순임\t화성\t서시\t윤동주" : (g==="judges"?"이정자\t수원시낭송가협회 부회장\t심사위원장\n박선영\t한국시낭송학회 이사\t심사위원":"김도현\t수원시의회 의장");
+  openSheet('<div class="sh-head"><div style="flex:1"><h2>'+t+' 명단 붙여넣기</h2>'+
+      '<p class="note">엑셀·한글 표나 카톡에서 복사해 붙여넣으세요. 탭·쉼표·두 칸 이상 공백으로 나뉘고, 줄바꿈이 사람 한 명입니다.</p></div>'+
+      '<button class="x" data-act="close-sheet" aria-label="닫기">✕</button></div>'+
+    '<textarea class="pastebox" id="pasteBox" aria-label="명단 붙여넣기" placeholder="'+esc(sample)+'"></textarea>'+
+    '<p class="pasteprev" id="pastePrev">아직 붙여넣지 않았습니다.</p>'+
+    '<div class="btnrow"><button class="btn primary" data-act="paste-replace">이 명단으로 바꾸기</button>'+
+      '<button class="btn" data-act="paste-append">뒤에 추가</button></div>'+
+    '<p class="hint">바꾸기는 지금 명단을 모두 지우고 새로 넣습니다. 엑셀의 첫 줄(제목 행)은 자동으로 건너뛰지 않으니 빼고 복사해 주세요.</p>');
+  setTimeout(function(){ var b=document.getElementById("pasteBox"); if(b) b.focus(); },60);
+}
+function parseRoster(text,group){
+  var lines=String(text||"").split(/\r?\n/), out=[];
+  lines.forEach(function(raw){
+    var line=String(raw).replace(/\u00a0/g," ").replace(/\t+$/,"").trim();
+    if(!line) return;
+    line=line.replace(/^\d+\s*[\.\)]\s*/,"");
+    var cells;
+    if(line.indexOf("\t")>=0) cells=line.split("\t");
+    else if(line.indexOf(",")>=0) cells=line.split(",");
+    else cells=line.split(/\s{2,}/);
+    cells=cells.map(function(c){return String(c).trim();}).filter(function(c){return c!=="";});
+    if(cells.length>1 && /^\d+$/.test(cells[0])) cells.shift();
+    if(!cells.length) return;
+    if(cells.length===1){
+      var parts=cells[0].split(/\s+/);
+      if(parts.length>=2){ cells=[parts[0], parts.slice(1).join(" ")]; }
+    }
+    if(group==="participants"){
+      out.push({no:0,name:cells[0]||"",org:cells[1]||"",poem:cells[2]||"",poet:cells[3]||"",phone:cells[4]||""});
+    } else if(group==="judges"){
+      out.push({name:cells[0]||"",org:cells[1]||"",role:(cells[2]&&cells[2].indexOf("위원장")>=0)?"심사위원장":"심사위원"});
+    } else {
+      out.push({name:cells[0]||"",org:cells[1]||""});
+    }
+  });
+  return out.filter(function(x){return x.name;});
+}
+
+/* 채점 합계 입력 */
+function openScores(){
+  var r=rNow(), n=judgeCount(), sc=S.scores[S.active]||{};
+  var h='<div class="sh-head"><div style="flex:1"><h2>채점 합계 입력</h2>'+
+    '<p class="note">채점표의 합계(100점 만점)를 위원별로 옮겨 적으면 평균·순위·등급이 자동 계산됩니다. 비우면 집계표는 빈칸으로 인쇄됩니다.</p></div>'+
+    '<button class="x" data-act="close-sheet" aria-label="닫기">✕</button></div>';
+  h+='<div class="scwrap"><table class="sctbl"><thead><tr><th>번</th><th style="text-align:left">성명</th>';
+  for(var i=0;i<n;i++) h+='<th>위원'+(i+1)+'</th>';
+  h+='<th>평균</th></tr></thead><tbody>';
+  r.participants.forEach(function(p){
+    var v=sc[String(p.no)]||[];
+    h+='<tr><td>'+p.no+'</td><td class="nm">'+esc(p.name)+'</td>';
+    for(var i=0;i<n;i++){
+      var val=(v[i]===null||v[i]===undefined)?"":v[i];
+      h+='<td><input type="number" min="0" max="100" inputmode="numeric" data-sc="'+p.no+'" data-j="'+i+'" value="'+esc(val)+'" aria-label="'+esc(p.name)+' 위원'+(i+1)+'"></td>';
+    }
+    h+='<td class="av" id="av-'+p.no+'">—</td></tr>';
+  });
+  h+='</tbody></table></div>';
+  h+='<div class="btnrow"><button class="btn sm ghost" data-act="demo-scores">예시 점수 채우기</button>'+
+     '<button class="btn sm ghost" data-act="clear-scores">모두 지우기</button></div>';
+  h+='<p class="hint">예시 점수는 화면 확인용입니다. 집계표에 ‘예시 점수’ 표시가 붙습니다.</p>';
+  h+='<div class="btnrow"><button class="btn primary" data-act="close-sheet">다 했습니다</button></div>';
+  openSheet(h); updateAvgs();
+}
+function updateAvgs(){
+  var r=rNow(), n=judgeCount(), sc=S.scores[S.active]||{};
+  r.participants.forEach(function(p){
+    var el=document.getElementById("av-"+p.no); if(!el) return;
+    var v=sc[String(p.no)]||[], vals=[], ok=true;
+    for(var i=0;i<n;i++){
+      var x=(v[i]===null||v[i]===undefined||v[i]==="")?null:+v[i];
+      if(x===null||isNaN(x)){ ok=false; } else vals.push(x);
+    }
+    if(!ok||!vals.length){ el.textContent="—"; return; }
+    var res=calcAvg(vals);
+    el.textContent=res.avg.toFixed(2);
+  });
+}
+
+function demoFill(){
+  var r=rNow(), n=judgeCount(), out={};
+  r.participants.forEach(function(p,i){
+    var base=74+((i*7)%19), arr=[];
+    for(var j=0;j<n;j++){
+      var v=base+((j*5+i*3)%9)-4;
+      arr.push(Math.max(45,Math.min(100,v)));
+    }
+    out[String(p.no)]=arr;
+  });
+  S.scores[S.active]=out;
+  S.demoScores=S.demoScores||{}; S.demoScores[S.active]=true;
+  save();
+}
+
+/* ── 이벤트 ─────────────────────────────────────────── */
+document.addEventListener("click",function(e){
+  var el=e.target.closest("[data-act]"); if(!el) return;
+  var a=el.getAttribute("data-act"), id=el.getAttribute("data-id"), v=el.getAttribute("data-v");
+
+  if(a==="tab"){ go(el.getAttribute("data-tab")); return; }
+  if(a==="board-view"){ S.boardView=el.getAttribute("data-v"); save(); render(); return; }
+  if(a==="tick"){
+    var cur0=taskStatus({id:id});
+    cstate().status[id]=(cur0==="done"?"wait":"done"); save(); render();
+    var t0=TASKS.filter(function(x){return x.id===id;})[0];
+    toast((t0?t0.id:"")+(cur0==="done"?" — 완료를 풀었습니다":" — 완료로 표시했습니다")); return;
+  }
+  if(a==="open-doc"){ openDoc(el.getAttribute("data-doc")); return; }
+  if(a==="pv-close"){ closeDoc(); return; }
+  if(a==="pv-zoom"){ pvZoom(+el.getAttribute("data-d")); return; }
+  if(a==="pv-filter"){ openDoc(PV.doc, el.getAttribute("data-v")); return; }
+  if(a==="pv-print"){ setPageRule(!!(DOCS[PV.doc]&&DOCS[PV.doc].land)); setTimeout(function(){ window.print(); }, 80); return; }
+  if(a==="open-scores"){ openScores(); return; }
+  if(a==="demo-scores"){ demoFill(); openScores(); toast("예시 점수를 채웠습니다 — 실제 대회 전에 지우세요"); return; }
+  if(a==="clear-scores"){ S.scores[S.active]={}; S.demoScores=S.demoScores||{}; S.demoScores[S.active]=false; save(); openScores(); toast("점수를 모두 지웠습니다"); return; }
+  if(a==="open-paste"){ openPaste(el.getAttribute("data-g")); return; }
+  if(a==="paste-replace"||a==="paste-append"){
+    var box=document.getElementById("pasteBox"), rows=parseRoster(box?box.value:"", PASTE.group);
+    if(!rows.length){ toast("붙여넣은 내용에서 명단을 찾지 못했습니다"); return; }
+    var rr0=rNow(), gg=PASTE.group;
+    if(a==="paste-replace") rr0[gg]=rows; else rr0[gg]=rr0[gg].concat(rows);
+    if(gg==="participants") rr0.participants.forEach(function(p,i){ p.no=i+1; });
+    rr0.seed=false; save(); closeSheet(); render();
+    toast(rows.length+"명을 "+(a==="paste-replace"?"명단으로 바꿈":"추가함"));
+    return;
+  }
+  if(a==="add-row"){
+    var g0=el.getAttribute("data-g"), r0=rNow();
+    if(g0==="participants") r0.participants.push({no:r0.participants.length+1,name:"",org:"",poem:"",poet:"",phone:""});
+    else if(g0==="judges") r0.judges.push({name:"",org:"",role:"심사위원"});
+    else r0[g0].push({name:"",org:""});
+    r0.seed=false; save(); render();
+    setTimeout(function(){ var f=document.querySelector('[data-row="'+g0+'-'+(r0[g0].length-1)+'"] input'); if(f) f.focus(); },60);
+    return;
+  }
+  if(a==="del-row"){
+    var g1=el.getAttribute("data-g"), i1=+el.getAttribute("data-i"), r1=rNow();
+    r1[g1].splice(i1,1);
+    if(g1==="participants") r1.participants.forEach(function(p,i){ p.no=i+1; });
+    r1.seed=false; save(); render(); toast("지웠습니다"); return;
+  }
+  if(a==="move-row"){
+    var g2=el.getAttribute("data-g"), i2=+el.getAttribute("data-i"), d2=+el.getAttribute("data-d"), r2=rNow(), a2=r2[g2];
+    var j2=i2+d2; if(j2<0||j2>=a2.length) return;
+    var tmp=a2[i2]; a2[i2]=a2[j2]; a2[j2]=tmp;
+    if(g2==="participants") a2.forEach(function(p,i){ p.no=i+1; });
+    r2.seed=false; save(); render(); return;
+  }
+  if(a==="renumber"){
+    var r3=rNow(); r3.participants.forEach(function(p,i){ p.no=i+1; }); save(); render();
+    toast("경연 순번을 1번부터 다시 매겼습니다"); return;
+  }
+  if(a==="ask-clear"){
+    var g3=el.getAttribute("data-g"), nm=(g3==="participants"?"참가자":g3==="judges"?"심사위원":g3==="guests"?"내빈":"스태프");
+    openSheet('<div class="sh-head"><h2>'+nm+' 명단을 모두 지울까요</h2><button class="x" data-act="close-sheet" aria-label="닫기">✕</button></div>'+
+      '<p class="note" style="color:var(--ink2);font-size:13.5px">이 대회의 '+nm+' 명단이 비워집니다. 순서지·명찰에서도 빠집니다. 되돌리기는 없습니다.</p>'+
+      '<div class="btnrow"><button class="btn" data-act="close-sheet">취소</button>'+
+      '<button class="btn primary" data-act="clear-group" data-g="'+g3+'">지우기</button></div>');
+    return;
+  }
+  if(a==="clear-group"){
+    var g4=el.getAttribute("data-g"), r4=rNow();
+    r4[g4]=[]; r4.seed=false; save(); closeSheet(); render(); toast("명단을 지웠습니다"); return;
+  }
+  if(a==="close-sheet"){ closeSheet(); return; }
+  if(a==="contest"){ openContestSheet(); return; }
+  if(a==="pick-contest"){
+    if(CONTESTS[id]){
+      S.active=id; save(); closeSheet(); render(); window.scrollTo({top:0,behavior:"auto"});
+      toast(CONTESTS[id].short+" — 수상 "+awardTotal(id)+"명"+(id==="SR16"?" · 연습 모드":""));
+    }
+    return;
+  }
+  if(a==="open-task"){ openTask(id); return; }
+  if(a==="copy"){ openCopy(id); return; }
+  if(a==="do-copy"){
+    var ta=document.getElementById("insText");
+    if(ta) doCopy(ta.value);
+    return;
+  }
+  if(a==="sent"){
+    cstate().status[id]="reply"; save(); closeSheet(); render();
+    toast("보냄으로 표시했습니다 — 회신이 오면 완료로 바꾸세요"); return;
+  }
+  if(a==="status"){
+    var cur=taskStatus({id:id});
+    cstate().status[id]=CYCLE[cur]||"prog"; save();
+    var t=TASKS.filter(function(x){return x.id===id;})[0];
+    render();
+    toast(t.id+" — "+stInfo(t).label+"로 바꿨습니다"); return;
+  }
+  if(a==="set-status"){
+    cstate().status[id]=el.getAttribute("data-st"); save(); render(); openTask(id);
+    toast("상태를 저장했습니다"); return;
+  }
+  if(a==="done"){
+    cstate().status[id]="done"; save(); render();
+    toast(id+" 완료로 표시했습니다"); return;
+  }
+  if(a==="decide"){
+    S.decisions[S.active][id]=true; save(); render();
+    toast("결정을 기록했습니다"); return;
+  }
+  if(a==="goto-settings"){
+    go("settings");
+    setTimeout(function(){
+      var f=document.querySelector('[data-bind$=".date"]');
+      if(f&&f.scrollIntoView) f.scrollIntoView({block:"center"});
+    },60);
+    return;
+  }
+  if(a==="award-preview"){ openAward(); return; }
+  if(a==="people-tab"){ S.peopleTab=v; save(); render(); return; }
+  if(a==="pick-agent"){ S.filters={phase:"all",agent:v,person:"all",status:"all"}; save(); go("board"); return; }
+  if(a==="pick-person"){ S.filters={phase:"all",agent:"all",person:v,status:"all"}; save(); go("board"); return; }
+  if(a==="pick-phase"){
+    S.filters={phase:String(v),agent:"all",person:"all",status:"all"}; save(); go("board");
+    var pcx=phaseCount(+v), pnm=PHASES[+v];
+    toast("P"+v+" "+(pnm?pnm.short:v)+" — 업무 "+pcx.t+"건을 열었습니다"); return;
+  }
+  if(a==="f-phase"){ S.filters.phase=v; save(); render(); return; }
+  if(a==="toggle-filters"){ S.filtersOpen=!S.filtersOpen; save(); render(); return; }
+  if(a==="f-agent"){ S.filters.agent=v; save(); render(); return; }
+  if(a==="f-status"){ S.filters.status=v; save(); render(); return; }
+  if(a==="f-reset"){ S.filters={phase:"all",agent:"all",person:"all",status:"all"}; save(); render(); return; }
+  if(a==="judges"){
+    var cs=cstate(); var n=cs.judges+(+el.getAttribute("data-d"));
+    cs.judges=Math.max(3,Math.min(9,n)); save(); render();
+    toast("심사위원 "+cs.judges+"인으로 저장했습니다"); return;
+  }
+  if(a==="award"){
+    var g=el.getAttribute("data-g"); var d=+el.getAttribute("data-d");
+    var aw=cstate().awards; aw[g]=Math.max(0,Math.min(15,(+aw[g]||0)+d)); save(); render(); return;
+  }
+  if(a==="remove-seal"){ S.chair.seal=""; save(); render(); toast("직인을 지웠습니다"); return; }
+  if(a==="remove-charter"){ S.charter={memo:S.charter.memo,fileName:"",fileSize:0,data:""}; save(); render(); toast("정관 파일을 지웠습니다"); return; }
+  if(a==="open-charter"){
+    if(!S.charter.data){ toast("이 기기에 저장된 파일이 없습니다"); return; }
+    var aEl=document.createElement("a"); aEl.href=S.charter.data; aEl.download=S.charter.fileName||"정관";
+    document.body.appendChild(aEl); aEl.click(); aEl.remove(); return;
+  }
+  if(a==="copy-link"){
+    doCopy("https://gdhan77-cell.github.io/sr-hq-test/","링크를 복사했습니다");
+    return;
+  }
+  if(a==="export"){
+    var blob=new Blob([JSON.stringify(S,null,1)],{type:"application/json"});
+    var url=URL.createObjectURL(blob);
+    var a2=document.createElement("a");
+    a2.href=url; a2.download="시낭송대회_기록_"+iso(TODAY)+".json";
+    document.body.appendChild(a2); a2.click(); a2.remove();
+    setTimeout(function(){URL.revokeObjectURL(url);},1500);
+    toast("기록을 파일로 내보냈습니다"); return;
+  }
+  if(a==="ask-reset"){
+    openSheet('<div class="sh-head"><h2>처음 상태로 되돌릴까요</h2><button class="x" data-act="close-sheet" aria-label="닫기">✕</button></div>'+
+      '<p class="note" style="color:var(--ink2);font-size:13.5px">이 기기의 체크·설정·대회 선택이 지워지고 처음(온보딩)부터 시작합니다. 내보낸 JSON 파일은 그대로 남습니다.</p>'+
+      '<div class="btnrow"><button class="btn" data-act="close-sheet">취소</button>'+
+      '<button class="btn primary" data-act="reset">지우고 처음으로</button></div>');
+    return;
+  }
+  if(a==="reset"){
+    try{ localStorage.removeItem(LS_KEY); }catch(e){}
+    S=defaults(); closeSheet(); render(); openOnboard(); toast("처음 상태로 되돌렸습니다"); return;
+  }
+  if(a==="replay"){ openOnboard(); return; }
+  if(a==="ob-next"){ obGo(Math.min(2,OB_SLIDE+1)); return; }
+  if(a==="ob-skip"){ closeOnboard(); render(); toast("설정에서 사용 안내를 다시 볼 수 있습니다"); return; }
+  if(a==="ob-browse"){ closeOnboard(); S.active="SR16"; S.view="home"; save(); render(); toast("제16회 기록을 연습 모드로 열었습니다 — 수상 11명"); return; }
+  if(a==="ob-start"){ closeOnboard(); S.active="SR6"; S.view="home"; save(); render(); toast("제6회 시니어 대회 — 수상 13명으로 시작합니다"); return; }
+});
+
+document.addEventListener("change",function(e){
+  var el=e.target;
+  if(el.matches("select[data-rf]")){
+    var rp=el.getAttribute("data-rf").split("."), rr=rNow();
+    if(rr[rp[0]] && rr[rp[0]][+rp[1]]){ rr[rp[0]][+rp[1]][rp[2]]=el.value; rr.seed=false; save(); toast("저장했습니다"); }
+    return;
+  }
+  if(el.matches("input[data-sc]")){
+    var n2=el.value.trim();
+    if(n2!=="" && (+n2<0||+n2>100)){ el.value=String(Math.max(0,Math.min(100,+n2))); el.dispatchEvent(new Event("input",{bubbles:true})); }
+    return;
+  }
+  if(el.matches("select[data-act='f-person']")){
+    S.filters.person=el.value; save(); render(); return;
+  }
+  if(el.getAttribute("data-upload")==="seal"){
+    var f=el.files&&el.files[0]; if(!f) return;
+    if(f.size>600*1024){ toast("직인 이미지는 600KB 이하로 올려 주세요"); return; }
+    var r=new FileReader();
+    r.onload=function(){ S.chair.seal=String(r.result); save(); render(); toast("직인을 이 기기에 저장했습니다"); };
+    r.readAsDataURL(f); return;
+  }
+  if(el.getAttribute("data-upload")==="charter"){
+    var f2=el.files&&el.files[0]; if(!f2) return;
+    var meta={fileName:f2.name,fileSize:f2.size,data:"",memo:S.charter.memo};
+    if(f2.size<=800*1024){
+      var r2=new FileReader();
+      r2.onload=function(){ meta.data=String(r2.result); S.charter=meta; save(); render(); toast("정관 파일을 이 기기에 저장했습니다"); };
+      r2.readAsDataURL(f2);
+    } else {
+      S.charter=meta; save(); render(); toast("800KB를 넘어 이름만 기록했습니다");
+    }
+    return;
+  }
+  var b=el.getAttribute("data-bind");
+  if(b){ setPath(b,el.value); save(); render(); }
+});
+
+document.addEventListener("input",function(e){
+  var el=e.target, b=el.getAttribute("data-bind");
+  if(el.id==="pasteBox"){
+    var rows=parseRoster(el.value, PASTE.group), pv=document.getElementById("pastePrev");
+    PASTE.rows=rows;
+    if(pv){
+      if(!rows.length) pv.innerHTML="아직 붙여넣지 않았습니다.";
+      else {
+        var f0=rows[0], line=[f0.name,f0.org,f0.poem,f0.poet].filter(function(x){return x;}).join(" · ");
+        pv.innerHTML="<b>"+rows.length+"명</b> 인식 · 첫 줄: "+esc(line)+
+          (rows.length>1?" 외 "+(rows.length-1)+"명":"");
+      }
+    }
+    return;
+  }
+  var rf=el.getAttribute("data-rf");
+  if(rf){
+    var p=rf.split("."), r=rNow();
+    if(r[p[0]] && r[p[0]][+p[1]]){
+      r[p[0]][+p[1]][p[2]]=el.value; r.seed=false; save();
+      var sh=document.getElementById("seedHint"); if(sh) sh.parentNode.removeChild(sh);
+    }
+    return;
+  }
+  var scn=el.getAttribute("data-sc");
+  if(scn){
+    var j=+el.getAttribute("data-j"), v=el.value.trim();
+    var sc=S.scores[S.active]||(S.scores[S.active]={});
+    var arr=sc[scn]||(sc[scn]=[]);
+    while(arr.length<j+1) arr.push(null);
+    arr[j]= v===""?null:Math.max(0,Math.min(100,+v));
+    if(S.demoScores) S.demoScores[S.active]=false;
+    save(); updateAvgs();
+    return;
+  }
+  if(!b) return;
+  if(b.indexOf("chair.")===0){ setPath(b,el.value); save(); }
+  else if(b==="charter.memo"){ S.charter.memo=el.value; save(); }
+});
+
+document.addEventListener("keydown",function(e){
+  if(e.key==="Escape"){
+    var pr=document.getElementById("printroot");
+    if(pr && pr.classList.contains("open")){ closeDoc(); return; }
+    if(sheet.classList.contains("open")) closeSheet();
+  }
+});
+
+function setPath(path,val){
+  var p=path.split("."), o=S;
+  for(var i=0;i<p.length-1;i++){
+    var k=p[i];
+    if(k==="$id") k=S.active;
+    if(!o[k]) o[k]={};
+    o=o[k];
+  }
+  o[p[p.length-1]]=val;
+}
+
+/* ── 시작 ───────────────────────────────────────────── */
+render();
+if(!S.onboarded){ openOnboard(); }
+window.addEventListener("storage",function(ev){ if(ev.key===LS_KEY){ S=load(); render(); } });
+})();
+</script>
+</body>
+</html>
