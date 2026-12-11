@@ -1049,8 +1049,11 @@ function defaults(){
   /* 진행 3건 — P3-13(D-4, 오늘 마감) · P4-01(D-3) · P4-06(D-2) */
   ["P3-13","P4-01","P4-06"].forEach(function(id){ st6[id]="prog"; });
   return {
-    v:1,
+    v:2,
     onboarded:false,
+    /* 2026-12-11 — 사용자가 필터를 직접 고른 적이 있는지.
+       예전(12/10까지) 저장본은 이 값이 없어 ‘해야 할 일’ 기본 보기로 한 번 맞춰 준다. */
+    filterTouched:false,
     active:"SR6",
     view:"home",
     peopleTab:"ai",
@@ -1093,6 +1096,8 @@ function load(){
     if(p.view) base.view = p.view;
     if(p.peopleTab) base.peopleTab = p.peopleTab;
     if(p.filters) for(var k in base.filters) if(p.filters[k]!==undefined) base.filters[k]=p.filters[k];
+    base.filterTouched = !!p.filterTouched;
+    if(!base.filterTouched) base.filters.status = "open";   /* 예전 저장본 → 해야 할 일 기본 보기 */
     base.filtersOpen = !!p.filtersOpen;
     base.todayOpen = !!p.todayOpen;
     if(p.contacts && typeof p.contacts==="object") for(var pk in p.contacts){
@@ -1130,6 +1135,7 @@ function load(){
 var S = load();
 
 function save(){
+  S.v = 2;
   try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); }
   catch(e){ /* 용량 초과 등은 조용히 무시(앱은 계속 동작) */ }
 }
@@ -2738,7 +2744,7 @@ document.addEventListener("click",function(e){
   if(a==="stat"){
     /* ① 요약 배지 → 해당 필터가 걸린 업무 탭 */
     S.filters={phase:"all",agent:"all",person:"all",status:v||"all"};
-    save(); go("board");
+    S.filterTouched=true; save(); go("board");
     var stn=filtered().length;
     toast("업무 탭 — "+statusLabel(v||"all")+" "+stn+"건");
     return;
@@ -2892,18 +2898,18 @@ document.addEventListener("click",function(e){
   }
   if(a==="award-preview"){ openAward(); return; }
   if(a==="people-tab"){ S.peopleTab=v; save(); render(); return; }
-  if(a==="pick-agent"){ S.filters={phase:"all",agent:v,person:"all",status:"all"}; save(); go("board"); return; }
-  if(a==="pick-person"){ S.filters={phase:"all",agent:"all",person:v,status:"all"}; save(); go("board"); return; }
+  if(a==="pick-agent"){ S.filters={phase:"all",agent:v,person:"all",status:"all"}; S.filterTouched=true; save(); go("board"); return; }
+  if(a==="pick-person"){ S.filters={phase:"all",agent:"all",person:v,status:"all"}; S.filterTouched=true; save(); go("board"); return; }
   if(a==="pick-phase"){
-    S.filters={phase:String(v),agent:"all",person:"all",status:"all"}; save(); go("board");
+    S.filters={phase:String(v),agent:"all",person:"all",status:"all"}; S.filterTouched=true; save(); go("board");
     var pcx=phaseCount(+v), pnm=PHASES[+v];
     toast("P"+v+" "+(pnm?pnm.short:v)+" — 업무 "+pcx.t+"건을 열었습니다"); return;
   }
-  if(a==="f-phase"){ S.filters.phase=v; save(); render(); return; }
+  if(a==="f-phase"){ S.filters.phase=v; S.filterTouched=true; save(); render(); return; }
   if(a==="toggle-filters"){ S.filtersOpen=!S.filtersOpen; save(); render(); return; }
-  if(a==="f-agent"){ S.filters.agent=v; save(); render(); return; }
-  if(a==="f-status"){ S.filters.status=v; save(); render(); return; }
-  if(a==="f-reset"){ S.filters={phase:"all",agent:"all",person:"all",status:"all"}; save(); render(); return; }
+  if(a==="f-agent"){ S.filters.agent=v; S.filterTouched=true; save(); render(); return; }
+  if(a==="f-status"){ S.filters.status=v; S.filterTouched=true; save(); render(); return; }
+  if(a==="f-reset"){ S.filters={phase:"all",agent:"all",person:"all",status:"all"}; S.filterTouched=true; save(); render(); return; }
   if(a==="judges"){
     var cs=cstate(); var n=cs.judges+(+el.getAttribute("data-d"));
     cs.judges=Math.max(3,Math.min(9,n)); save(); render();
@@ -2964,7 +2970,7 @@ document.addEventListener("change",function(e){
     return;
   }
   if(el.matches("select[data-act='f-person']")){
-    S.filters.person=el.value; save(); render(); return;
+    S.filters.person=el.value; S.filterTouched=true; save(); render(); return;
   }
   if(el.getAttribute("data-upload")==="seal"){
     var f=el.files&&el.files[0]; if(!f) return;
