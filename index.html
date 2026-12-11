@@ -1538,7 +1538,7 @@ function taskCard(t){
   return '<article class="task'+(st.late?" late":"")+'">'+
     '<button class="task-hit" data-act="open-task" data-id="'+t.id+'" aria-label="'+t.id+' '+esc(t.title)+' 상세">'+
       '<span class="tline"><span class="tid">'+t.id+'</span><span class="ttl">'+esc(t.title)+'</span></span>'+
-      '<span class="tmeta"><span class="ailab"><i>'+t.ai+'</i> · '+AIS[t.ai].kr+'</span><span class="dot">·</span>'+
+      '<span class="tmeta"><span class="ailab">'+AIS[t.ai].kr+'</span><span class="dot">·</span>'+
         '<span>'+esc(t.person)+'</span><span class="dot">·</span><span>'+dueText(t)+'</span>'+
         (st.late?'<span class="latechip">⚠ 지남</span>':'')+'</span>'+
       '<span class="tgoal">'+esc(t.goal)+'</span>'+
