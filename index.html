@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0E1522">
-<meta name="description" content="시낭송대회 AI 지휘본부 — 73개 업무를 7단계로 지휘하는 모바일 웹앱 (B1 골격)">
 <meta name="robots" content="noindex, nofollow">
+<meta name="description" content="시낭송대회 AI 지휘본부 — 73개 업무를 7단계로 지휘하는 모바일 웹앱 (B1 골격)">
 <title>시낭송대회 AI 지휘본부</title>
 <style>
 *{box-sizing:border-box}
@@ -149,7 +149,7 @@ a{color:var(--info)}
 .today li{display:flex;align-items:center;gap:10px}
 .chk{width:46px;height:46px;min-height:46px;border-radius:12px;border:1.5px solid #3A4A6B;background:#101A2B;
   display:grid;place-items:center;flex:0 0 auto}
-.chk svg{width:20px;height:20px;color:transparent}
+.chk svg{width:20px;height:20px;color:#39496A}
 .chk:hover{border-color:var(--gold)}
 .today .body{flex:1;min-width:0;padding:7px 0}
 .today .body b{display:block;font-size:15.5px;font-weight:800;line-height:1.4}
@@ -235,7 +235,7 @@ select.fsel{min-height:38px;border-radius:10px;border:1px solid var(--line);back
 .tid{font-family:var(--mono);font-size:11.5px;font-weight:800;color:var(--gold);letter-spacing:.02em;flex:0 0 auto}
 .ttl{font-size:15.5px;font-weight:800;line-height:1.4;min-width:0}
 .tmeta{display:flex;flex-wrap:wrap;gap:4px 7px;margin-top:4px;font-size:11.5px;color:var(--ink2);font-weight:700}
-.tmeta .dot{color:#4A5A78}
+.tmeta .dot{color:#4A5A78;margin:0 3px}
 .tgoal{display:block;margin-top:4px;font-size:11.5px;color:var(--muted);line-height:1.45;
   display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
 .tacts{display:flex;align-items:center;gap:8px}
@@ -679,6 +679,105 @@ body.pvlock{overflow:hidden}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
+/* ══ 2026-12-11 사용성 개선 ═══════════════════════════ */
+/* ① 지휘실 요약 배지 = 누르면 업무 탭 */
+.statline{gap:6px 7px}
+.statbtn{display:inline-block;min-height:36px;line-height:36px;padding:0 11px;white-space:nowrap;
+  border-radius:999px;border:1px solid var(--line);background:#101A2B;color:var(--ink2);
+  font-size:12.5px;font-weight:800;-webkit-tap-highlight-color:transparent}
+.statbtn b{display:inline;margin:0 1px}
+.statbtn b{font-variant-numeric:tabular-nums;color:var(--ink);font-size:14px;font-weight:900}
+.statbtn .go{font-size:12px;opacity:.45;margin-left:1px}
+.statbtn.dec{color:var(--warn);border-color:rgba(240,180,94,.34)}
+.statbtn.dec b{color:var(--warn)}
+.statbtn.late{color:var(--danger);border-color:rgba(255,139,132,.34)}
+.statbtn.late b{color:#FFA8A2}
+.statbtn.rep{color:var(--waitc);border-color:rgba(140,170,255,.3)}
+.statbtn.rep b{color:var(--waitc)}
+.statbtn.done{color:#7FE3BB;border-color:rgba(95,211,160,.3)}
+.statbtn.done b{color:#7FE3BB}
+.statbtn:active{background:rgba(217,180,91,.16);border-color:rgba(217,180,91,.5)}
+@media(hover:hover){.statbtn:hover{border-color:rgba(217,180,91,.55);color:var(--gold)}}
+
+/* ① 오늘 할 일 — 지남/오늘 마감 묶음 */
+.today .grp{list-style:none;display:block;margin:10px 0 0}
+.today .grp:first-child{margin-top:0}
+.today .glabel{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;
+  letter-spacing:.05em;color:var(--muted);margin:0 0 5px}
+.today .glabel b{font-variant-numeric:tabular-nums;color:var(--ink2);font-size:12px}
+.today .glabel.over{color:#FFA8A2}
+.today .glabel.over b{color:#FFA8A2}
+.today .li2{display:flex;align-items:center;gap:10px}
+.today .body span .tagmini{display:inline-block;font-size:10.5px;font-weight:800;padding:1px 6px;
+  border-radius:6px;margin-left:5px;border:1px solid rgba(255,139,132,.4);color:#FFA8A2}
+.morebtn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:10px;
+  min-height:42px;border-radius:11px;border:1px dashed var(--line);background:transparent;
+  color:var(--ink2);font-size:13px;font-weight:800}
+.morebtn:active{border-color:rgba(217,180,91,.5);color:var(--gold)}
+/* ② 업무 보드 — 빠른 필터(첫 줄) */
+.qbar{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 8px}
+.qbar .chip{min-height:38px;padding:0 12px;font-size:13px;font-weight:800}
+.qbar .chip.act{background:rgba(217,180,91,.16);border-color:rgba(217,180,91,.6);color:var(--gold)}
+.qbar .chip.act b{color:var(--gold)}
+.qbar .chip.warn{color:#FFA8A2;border-color:rgba(255,139,132,.32)}
+.qbar .chip.warn b{color:#FFA8A2}
+.qbar .chip.dec{color:var(--warn);border-color:rgba(240,180,94,.3)}
+.qbar .chip.dec b{color:var(--warn)}
+/* ② 한자 배지 → 한글 라벨 */
+.ailab{font-size:12px;font-weight:700;color:var(--ink2);white-space:nowrap}
+.ailab i{font-style:normal;font-weight:800;color:var(--ink)}
+/* ④ 담당 — 사람 카드(연락처·회신) */
+.pcard{background:var(--night2);border:1px solid var(--line);border-radius:15px;margin:0 0 8px;overflow:hidden}
+.pcard .phit{display:flex;align-items:center;gap:11px;width:100%;padding:12px 12px 10px;text-align:left;
+  color:inherit;font:inherit;background:transparent;border:0;-webkit-tap-highlight-color:transparent}
+.pcard .phit .glyph{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex:0 0 auto;
+  background:rgba(217,180,91,.12);border:1px solid rgba(217,180,91,.28);color:var(--gold);
+  font-size:15px;font-weight:900}
+.pcard .phit .info{flex:1;min-width:0}
+.pcard .phit .info b{display:block;font-size:15px;font-weight:800}
+.pcard .phit .info span{display:block;font-size:12px;color:var(--muted);font-weight:700;margin-top:1px}
+.pcard .phit .cnt{font-size:11.5px;color:var(--ink2);font-weight:800;text-align:right;white-space:nowrap}
+.pcard .phit .cnt i{display:block;font-style:normal;color:var(--muted);font-size:10.5px;font-weight:700}
+.pcard .prow2{display:flex;align-items:center;gap:6px;padding:0 10px 10px 10px;flex-wrap:wrap}
+.pcard .ph{flex:1 1 100px;min-width:0;min-height:36px;padding:0 8px;border-radius:9px;border:1px solid var(--line);
+  background:#0F1828;color:var(--ink2);font-size:12.5px;font-weight:800;text-align:left;
+  font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:5px;overflow:hidden}
+.pcard .ph.empty{color:var(--gold);border-style:dashed;border-color:rgba(217,180,91,.4)}
+.pcard .ph span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pcard .act2{min-height:36px;padding:0 10px;border-radius:9px;border:1px solid var(--line);background:#101A2B;
+  color:var(--ink2);font-size:12px;font-weight:800;display:inline-flex;align-items:center;gap:4px}
+.pcard .act2.off{opacity:.42}
+.pcard .act2.tel{color:#9BD8B4}
+.pcard .act2.sms{color:#A9C4FF}
+.pcard .rbtn{min-height:36px;padding:0 11px;border-radius:999px;font-size:12px;font-weight:800;
+  border:1px solid var(--line);background:#101A2B;color:var(--muted)}
+.pcard .rbtn.asked{color:#FFD08A;border-color:rgba(240,180,94,.45);background:rgba(240,180,94,.1)}
+.pcard .rbtn.done{color:#7FE3BB;border-color:rgba(95,211,160,.45);background:rgba(95,211,160,.1)}
+.pcard .rbtn:active{border-color:rgba(217,180,91,.6)}
+.pcount{display:flex;gap:5px 12px;flex-wrap:wrap;font-size:12px;color:var(--muted);font-weight:800;margin:0 2px 10px}
+.pcount b{color:var(--ink);font-variant-numeric:tabular-nums}
+/* 입력 필드(연락처 시트) */
+.fld{margin:0 0 10px}
+.fld label{display:block;font-size:11.5px;font-weight:800;letter-spacing:.04em;color:var(--muted);margin:0 0 4px}
+.fld input{width:100%;min-height:46px;border-radius:11px;border:1px solid var(--line);background:#0F1828;
+  color:var(--ink);padding:0 12px;font-size:15px;font-weight:700}
+.fld input:focus{outline:none;border-color:rgba(217,180,91,.6)}
+/* 상세 모달 — 문서함 바로가기 */
+.doclink{display:flex;align-items:center;gap:8px;width:100%;min-height:46px;padding:0 13px;border-radius:12px;
+  border:1px solid rgba(217,180,91,.4);background:rgba(217,180,91,.09);color:var(--gold);
+  font-size:14px;font-weight:800;text-align:left;margin:0 0 8px}
+.doclink .dn{font-size:15px;opacity:.85}
+.doclink .dt{flex:1;min-width:0}
+.doclink .dt small{display:block;font-size:11px;font-weight:700;color:var(--muted);margin-top:1px}
+.doclink .dgo{font-size:15px;opacity:.7}
+.stnow{font-size:12.5px;color:var(--ink2);font-weight:700;margin:0 0 7px}
+.stnow b{color:var(--gold)}
+.segbtns button[aria-pressed="true"]{background:rgba(217,180,91,.16);border-color:rgba(217,180,91,.5);color:var(--gold)}
+@media(max-width:400px){
+  .pcard .prow2{gap:5px}
+  .pcard .act2{padding:0 8px;font-size:11.5px}
+}
+
 /* ── 인쇄 ───────────────────────────────────────────── */
 @media print{
   html,body{background:#fff!important;margin:0!important;padding:0!important}
@@ -734,16 +833,18 @@ var PHASES = [
   {n:6,name:"정산·보관",short:"정산",range:"D+1~+7"}
 ];
 
+/* 2026-12-11 — 1글자 한자 배지(指·設·基…)를 쉬운 한글 라벨로 교체.
+   g(한자)는 남겨 두지 않고 kr(한글)만 화면에 씁니다. */
 var AIS = {
-  "대장":{g:"指",role:"총괄·검수"},
-  "설계":{g:"設",role:"기획·일정·예산"},
-  "터":{g:"基",role:"대관·시설"},
-  "잇":{g:"連",role:"섭외·대본"},
-  "받":{g:"受",role:"참가·접수"},
-  "찍":{g:"印",role:"인쇄·문서"},
-  "셈":{g:"算",role:"심사·시상"},
-  "울":{g:"音",role:"무대·음향"},
-  "살림":{g:"備",role:"현장·물품·식사"}
+  "대장":{g:"",kr:"총괄·검수",role:"총괄·검수"},
+  "설계":{g:"",kr:"기획·지휘",role:"기획·일정·예산"},
+  "터":{g:"",kr:"대관·시설",role:"대관·시설"},
+  "잇":{g:"",kr:"섭외·대본",role:"섭외·대본"},
+  "받":{g:"",kr:"홍보·모집",role:"참가·접수"},
+  "찍":{g:"",kr:"문서·인쇄",role:"인쇄·문서"},
+  "셈":{g:"",kr:"심사·시상",role:"심사·시상"},
+  "울":{g:"",kr:"무대·음향",role:"무대·음향"},
+  "살림":{g:"",kr:"현장·물품",role:"현장·물품·식사"}
 };
 var AI_ORDER = ["대장","설계","터","잇","받","찍","셈","울","살림"];
 
@@ -953,8 +1054,12 @@ function defaults(){
     active:"SR6",
     view:"home",
     peopleTab:"ai",
-    filters:{phase:"all",agent:"all",person:"all",status:"all"},
+    /* 2026-12-11 — 기본 보기는 실무 중심(해야 할 일). 단계(P0~P6) 클릭으로
+       들어오면 그 단계 전체를 보도록 pick-phase가 status를 ‘all’로 잡아 준다. */
+    filters:{phase:"all",agent:"all",person:"all",status:"open"},
     filtersOpen:false,
+    todayOpen:false,
+    contacts:{},
     boardView:"card",
     chair:{name:"정인성",title:"수원시낭송가협회 회장",org:"수원시낭송가협회",
            phone:"",seal:"",signOff:"— 정인성"},
@@ -989,6 +1094,11 @@ function load(){
     if(p.peopleTab) base.peopleTab = p.peopleTab;
     if(p.filters) for(var k in base.filters) if(p.filters[k]!==undefined) base.filters[k]=p.filters[k];
     base.filtersOpen = !!p.filtersOpen;
+    base.todayOpen = !!p.todayOpen;
+    if(p.contacts && typeof p.contacts==="object") for(var pk in p.contacts){
+      var pc=p.contacts[pk]; if(!pc || typeof pc!=="object") continue;
+      base.contacts[pk]={name:String(pc.name||""),phone:String(pc.phone||""),reply:String(pc.reply||"none")};
+    }
     if(p.boardView==="table" || p.boardView==="card") base.boardView=p.boardView;
     if(p.chair) for(var c in base.chair) if(p.chair[c]!==undefined) base.chair[c]=p.chair[c];
     if(p.contests) for(var cid in base.contests){
@@ -1085,16 +1195,77 @@ function isLate(t){
   var d = dueDate(t); if(!d) return false;
   return d.getTime() < TODAY.getTime();
 }
+/* 오늘 마감(미완료) — 지남과 구분해서 셉니다 */
+function isDueToday(t){
+  if(taskStatus(t)==="done") return false;
+  var d = dueDate(t); if(!d) return false;
+  return daysBetween(TODAY,d)===0;
+}
+/* 지휘실 「오늘 할 일」 = 지남 + 오늘 마감 (완료 제외) */
+function todayBuckets(){
+  var late=[], today=[];
+  TASKS.forEach(function(t){
+    if(taskStatus(t)==="done") return;
+    var d=dueDate(t); if(!d) return;
+    if(isLate(t)) late.push(t);
+    else if(daysBetween(TODAY,d)===0) today.push(t);
+  });
+  function bydue(a,b){ return a.dueOff-b.dueOff; }
+  late.sort(bydue); today.sort(bydue);
+  return {late:late,today:today};
+}
+/* ④ 담당자 연락처·회신 상태 (이 기기에만 저장) */
+var REPLY = {
+  none:{label:"미요청",cls:""},
+  asked:{label:"요청함",cls:"asked"},
+  done:{label:"회신완료",cls:"done"}
+};
+var REPLY_CYCLE = {none:"asked",asked:"done",done:"none"};
+/* 연락처를 다루지 않는 담당(앱·연동) */
+var CONTACT_SKIP = { "자동":1, "연지":1 };
+function contactOf(p){
+  S.contacts = S.contacts || {};
+  var c = S.contacts[p];
+  if(!c){ c = S.contacts[p] = {name:"",phone:"",reply:"none"}; }
+  if(!REPLY[c.reply]) c.reply="none";
+  return c;
+}
+function telHref(phone){
+  var t=String(phone||"").replace(/[^0-9+]/g,"");
+  return t?("tel:"+t):"";
+}
+function smsHref(phone){
+  var t=String(phone||"").replace(/[^0-9+]/g,"");
+  return t?("sms:"+t):"";
+}
+/* ③ 업무 ↔ 문서함 연결 (업무 제목에 문서 이름이 있을 때만) */
+var DOC_RULES = [
+  {doc:"charter", re:/정관/},
+  {doc:"score",   re:/채점|심사기준|심사 기준|배점/},
+  {doc:"tally",   re:/집계|순위/},
+  {doc:"seats",   re:/좌석/},
+  {doc:"badges",  re:/명찰|명판|이름표/},
+  {doc:"program", re:/순서지|식순|시나리오|대본/}
+];
+function taskDocs(t){
+  var title=String(t.title||""), out=[];
+  DOC_RULES.forEach(function(r){
+    if(r.re.test(title) && out.indexOf(r.doc)<0) out.push(r.doc);
+  });
+  return out;
+}
 function stInfo(t){
   var s = taskStatus(t);
   var m = ST[s] || ST.wait;
   return {key:s,label:m.label,cls:m.cls,late:isLate(t)};
 }
 function counts(){
-  var c={total:TASKS.length,done:0,prog:0,reply:0,wait:0,late:0,dec:0};
+  var c={total:TASKS.length,done:0,prog:0,reply:0,wait:0,late:0,dec:0,open:0,today:0,todayDone:0};
   TASKS.forEach(function(t){
     var s=taskStatus(t); c[s]=(c[s]||0)+1;
+    if(s!=="done") c.open++;
     if(isLate(t)) c.late++;
+    if(isDueToday(t)) c.today++;
   });
   var dec = pendingDecisions(); c.dec = dec.length;
   return c;
@@ -1206,14 +1377,7 @@ function renderTop(){
 /* ── 지휘실 ─────────────────────────────────────────── */
 function renderHome(){
   var c=contest(), d=dday(), cn=counts();
-  var todays = TASKS.filter(function(t){return taskStatus(t)==="prog";})
-    .sort(function(a,b){return a.dueOff-b.dueOff;});
-  if(todays.length<3){
-    var more = TASKS.filter(function(t){return taskStatus(t)==="wait";})
-      .sort(function(a,b){return a.dueOff-b.dueOff;});
-    todays = todays.concat(more).slice(0,3);
-  }
-  todays = todays.slice(0,3);
+  var tk=todayBuckets();
   var decs = pendingDecisions();
 
   var h = '<section class="hello">'+
@@ -1238,24 +1402,51 @@ function renderHome(){
       '<div class="note" style="text-align:right">'+esc(c.short)+'<br>'+d.l+'</div></div>'+
     '<div class="bar"><i style="width:'+pct()+'%"></i></div>'+
     '<div class="statline">'+
-      '<span class="sdec">결정 <b>'+decs.length+'</b>건</span>'+
-      '<span class="late">지남 <b>'+cn.late+'</b>건</span>'+
-      '<span class="rep">회신 대기 <b>'+cn.reply+'</b>건</span>'+
-      '<span>진행 <b>'+cn.prog+'</b>건</span>'+
+      '<button class="statbtn dec" data-act="stat" data-v="dec" aria-label="결정 기다리는 일 보기">결정 <b>'+decs.length+'</b>건<span class="go" aria-hidden="true">›</span></button>'+
+      '<button class="statbtn late" data-act="stat" data-v="late" aria-label="기한 지난 업무 보기">지남 <b>'+cn.late+'</b>건<span class="go" aria-hidden="true">›</span></button>'+
+      '<button class="statbtn rep" data-act="stat" data-v="reply" aria-label="회신 대기 업무 보기">회신 대기 <b>'+cn.reply+'</b>건<span class="go" aria-hidden="true">›</span></button>'+
+      '<button class="statbtn" data-act="stat" data-v="prog" aria-label="진행 중 업무 보기">진행 <b>'+cn.prog+'</b>건<span class="go" aria-hidden="true">›</span></button>'+
+      '<button class="statbtn done" data-act="stat" data-v="done" aria-label="완료 업무 보기">완료 <b>'+cn.done+'</b>건<span class="go" aria-hidden="true">›</span></button>'+
     '</div></div>';
 
-  h += '<div class="card">'+
-    '<div class="ch"><h2>오늘 할 일 <span class="num">'+todays.length+'</span></h2>'+
-      '<span class="side">'+fmtShort(iso(TODAY))+'</span></div>'+
-    (todays.length? '<ul class="today">'+todays.map(function(t){
-      return '<li><button class="chk" data-act="done" data-id="'+t.id+'" aria-label="'+t.id+' '+esc(t.title)+' 완료로 표시">'+icon("check")+'</button>'+
-        '<div class="body"><b>'+esc(t.title)+'</b>'+
-        '<span>'+t.id+' · '+esc(t.person)+' · '+dueText(t)+(isLate(t)?' <b style="color:#FFA8A2">⚠ 지남</b>':'')+'</span></div></li>';
-    }).join("")+'</ul>' : '<p class="empty">오늘 올라온 일이 없습니다. 단계 보드에서 다음 일을 꺼내세요.</p>')+
-    '<button class="btn sm ghost block" data-act="tab" data-tab="board" style="margin-top:10px">73개 업무 전체 보기</button>'+
+  /* ── 오늘 할 일 : 지남 + 오늘 마감을 모두 보여 준다 ── */
+  var todayTotal = tk.late.length + tk.today.length;
+  var LIMIT = S.todayOpen ? 99 : 4;
+  var lateShow = Math.min(LIMIT, tk.late.length), todayShow = Math.min(LIMIT, tk.today.length);
+  function todayLine(t, over){
+    return '<div class="li2"><button class="chk" data-act="done" data-id="'+t.id+'" aria-label="'+t.id+' '+esc(t.title)+' 완료로 표시">'+icon("check")+'</button>'+
+      '<div class="body"><b>'+esc(t.title)+'</b>'+
+      '<span>'+t.id+' · '+esc(t.person)+' · '+dueText(t)+'</span></div></div>';
+  }
+  h += '<div class="card" id="todayCard">'+
+    '<div class="ch"><h2>오늘 할 일 <span class="num">'+todayTotal+'</span></h2>'+
+      '<span class="side">'+fmtShort(iso(TODAY))+' 기준</span></div>';
+  if(todayTotal){
+    h += '<div class="today">';
+    if(tk.late.length){
+      h += '<div class="grp"><div class="glabel over">⚠ 기한 지남 <b>'+tk.late.length+'</b></div>'+
+        tk.late.slice(0,lateShow).map(function(t){return todayLine(t,true);}).join("")+'</div>';
+    }
+    if(tk.today.length){
+      h += '<div class="grp"><div class="glabel">● 오늘 마감 <b>'+tk.today.length+'</b></div>'+
+        tk.today.slice(0,todayShow).map(function(t){return todayLine(t,false);}).join("")+'</div>';
+    }
+    h += '</div>';
+    if(todayTotal>Math.min(4,tk.late.length)+Math.min(4,tk.today.length) || S.todayOpen){
+      h += '<button class="morebtn" data-act="today-more" aria-expanded="'+(!!S.todayOpen)+'">'+
+        (S.todayOpen? '접기 ▴' : '지남·오늘 마감 전체 '+todayTotal+'건 보기 ▾')+'</button>';
+    }
+  } else {
+    var nx = TASKS.filter(function(t){return taskStatus(t)!=="done" && dueDate(t) && !isLate(t);})
+      .sort(function(a,b){return a.dueOff-b.dueOff;}).slice(0,3);
+    h += '<p class="empty">오늘 마감도 지난 일도 없습니다.'+
+      (nx.length? ' 다음은 '+fmtShort(iso(dueDate(nx[0])))+' '+esc(nx[0].title)+'입니다.' : '')+'</p>';
+  }
+  h += '<p class="note" style="margin-top:9px">지남(기한 지난 일)과 오늘 마감만 모았습니다. 이번 주 마감은 아래 「이번 주 마감」에 따로 있습니다.</p>'+
+    '<button class="btn sm ghost block" data-act="stat" data-v="open" style="margin-top:8px">해야 할 일 전체 보기</button>'+
   '</div>';
 
-  h += '<div class="card" style="border-color:rgba(240,180,94,.28)">'+
+  h += '<div class="card" id="decCard" style="border-color:rgba(240,180,94,.28)">'+
     '<div class="ch"><h2>회장님 결정을 기다립니다 <span class="num">'+decs.length+'</span></h2></div>'+
     (decs.length? decs.slice(0,2).map(function(x){
       return '<div class="dec"><h3><span class="q">●</span>'+esc(x.q)+'</h3><p>'+esc(x.why)+'</p>'+
@@ -1278,16 +1469,18 @@ function renderHome(){
       '<button class="btn sm ghost" data-act="award-preview">상장 견본</button></div>'+
   '</div>';
 
-  // 이번 주 마감
+  // 이번 주 마감 — 오늘 마감·지남은 위 「오늘 할 일」에서 보므로 내일 이후만
   var live = TASKS.filter(function(t){return taskStatus(t)!=="done";});
   var upcoming = live.filter(function(t){
-    var dd=dueDate(t); if(!dd) return true;
+    var dd=dueDate(t); if(!dd) return false;
     var diff=daysBetween(TODAY,dd);
-    return diff>=0 && diff<=7;
-  });
+    return diff>0 && diff<=7;
+  }).sort(function(a,b){return a.dueOff-b.dueOff;});
   var label = "이번 주 마감";
-  if(!upcoming.length){ upcoming = live.slice().sort(function(a,b){return a.dueOff-b.dueOff;}).slice(0,3); label="다음 마감"; }
-  h += '<div class="card"><div class="ch"><h2>'+label+'</h2><span class="side">'+(cstate().date?fmtShort(iso(TODAY))+" 기준":"대회일 미정")+'</span></div>'+
+  if(!upcoming.length){ upcoming = live.filter(function(t){return !isLate(t) && !isDueToday(t);})
+    .sort(function(a,b){return a.dueOff-b.dueOff;}).slice(0,3); label="다음 마감"; }
+  h += '<div class="card"><div class="ch"><h2>'+label+'</h2><span class="side">'+
+    (cstate().date?"오늘·지남 제외 · "+fmtShort(iso(TODAY))+" 기준":"대회일 미정")+'</span></div>'+
     '<ul class="due-list">'+upcoming.slice(0,4).map(function(t){
       var dd=dueDate(t);
       return '<li><span class="when">'+(dd?fmtShort(iso(dd)):"날짜 미정")+'</span>'+
@@ -1319,20 +1512,27 @@ function filtered(){
     if(f.phase!=="all" && String(t.ph)!==String(f.phase)) return false;
     if(f.agent!=="all" && t.ai!==f.agent) return false;
     if(f.person!=="all" && t.person!==f.person) return false;
-    if(f.status!=="all"){
-      var st=stInfo(t);
-      if(f.status==="late" && !st.late) return false;
-      if(f.status!=="late" && (st.late || taskStatus(t)!==f.status)) return false;
-    }
-    return true;
+    var s=f.status;
+    if(s==="all") return true;
+    if(s==="open") return taskStatus(t)!=="done";   /* 해야 할 일 */
+    if(s==="late") return isLate(t);
+    if(s==="today") return isDueToday(t);
+    return taskStatus(t)===s;
   });
+}
+function statusLabel(s){
+  if(s==="all") return "전체";
+  if(s==="open") return "해야 할 일";
+  if(s==="today") return "오늘 마감";
+  if(s==="late") return "지남";
+  return (ST[s]||{label:s}).label;
 }
 function taskCard(t){
   var st=stInfo(t);
   return '<article class="task'+(st.late?" late":"")+'">'+
     '<button class="task-hit" data-act="open-task" data-id="'+t.id+'" aria-label="'+t.id+' '+esc(t.title)+' 상세">'+
       '<span class="tline"><span class="tid">'+t.id+'</span><span class="ttl">'+esc(t.title)+'</span></span>'+
-      '<span class="tmeta"><span>'+AIS[t.ai].g+' '+t.ai+'</span><span class="dot">·</span>'+
+      '<span class="tmeta"><span class="ailab"><i>'+t.ai+'</i> · '+AIS[t.ai].kr+'</span><span class="dot">·</span>'+
         '<span>'+esc(t.person)+'</span><span class="dot">·</span><span>'+dueText(t)+'</span>'+
         (st.late?'<span class="latechip">⚠ 지남</span>':'')+'</span>'+
       '<span class="tgoal">'+esc(t.goal)+'</span>'+
@@ -1347,8 +1547,16 @@ function filterSummary(){
   if(f.phase!=="all") out.push("P"+f.phase+" "+PHASES[+f.phase].short);
   if(f.agent!=="all") out.push("AI "+f.agent);
   if(f.person!=="all") out.push(f.person);
-  if(f.status!=="all") out.push(f.status==="late"?"지남":ST[f.status].label);
+  if(f.status!=="all") out.push(statusLabel(f.status));
   return out.length?out.join(" · "):"전체 73건";
+}
+/* 회장님 결정 카드 1장 */
+function decItem(x){
+  return '<div class="dec"><h3><span class="q">●</span>'+esc(x.q)+'</h3><p>'+esc(x.why)+'</p>'+
+    '<div class="row">'+
+    (x.go==="settings" ? '<button class="btn sm" data-act="goto-settings">'+esc(x.cta)+'</button>'
+                       : '<button class="btn sm" data-act="decide" data-id="'+x.id+'">'+esc(x.cta)+'</button>')+
+    '</div></div>';
 }
 function renderBoard(){
   var f=S.filters, list=filtered(), cn=counts();
@@ -1361,8 +1569,17 @@ function renderBoard(){
       '<button class="'+(tv?"on":"")+'" data-act="board-view" data-v="table" aria-pressed="'+tv+'">표 보기</button>'+
     '</div><span class="vnote">'+(tv?"체크로 바로 완료 · D-day가 한눈에":"카드로 자세히, 표로 한꺼번에")+'</span></div>';
 
+  /* ② 첫 줄 빠른 필터 — 핵심 5개만 (모바일에서 화면을 가리지 않게) */
+  var Q=[["open","해야 할 일",cn.open],["late","지남",cn.late],["today","오늘",cn.today],
+         ["dec","결정",cn.dec],["all","전체",cn.total]];
+  h+='<div class="qbar" role="group" aria-label="상태 빠른 필터">'+Q.map(function(q){
+    var on=(f.status===q[0]);
+    var cls = on ? "act" : (q[0]==="late"?"warn":(q[0]==="dec"?"dec":""));
+    return '<button class="chip '+cls+'" data-act="f-status" data-v="'+q[0]+'" aria-pressed="'+on+'">'+q[1]+' <b>'+q[2]+'</b></button>';
+  }).join("")+'</div>';
+
   h+='<div class="fbar">'+
-    '<button class="btn sm '+(S.filtersOpen?"on":"")+'" data-act="toggle-filters" aria-expanded="'+(!!S.filtersOpen)+'">필터 '+(S.filtersOpen?'▴':'▾')+'</button>'+
+    '<button class="btn sm '+(S.filtersOpen?"on":"")+'" data-act="toggle-filters" aria-expanded="'+(!!S.filtersOpen)+'">필터 더보기 '+(S.filtersOpen?'▴':'▾')+'</button>'+
     '<span class="fsum">'+esc(filterSummary())+'</span>'+
     (active?'<button class="btn sm ghost" data-act="f-reset">지우기</button>':'')+
   '</div>';
@@ -1376,26 +1593,35 @@ function renderBoard(){
   h+='<div class="frow"><span class="flabel">AI 담당</span>'+
     '<button class="chip '+(f.agent==="all"?"on":"")+'" data-act="f-agent" data-v="all">전체</button>'+
     AI_ORDER.map(function(a){
-      return '<button class="chip '+(f.agent===a?"on":"")+'" data-act="f-agent" data-v="'+a+'">'+AIS[a].g+' '+a+'</button>';
+      return '<button class="chip '+(f.agent===a?"on":"")+'" data-act="f-agent" data-v="'+a+'">'+a+' · '+AIS[a].kr+'</button>';
     }).join("")+'</div>';
   var people = Object.keys(PEOPLE).filter(function(p){
     return TASKS.some(function(t){return t.person===p;});
   });
-  h+='<div class="frow"><span class="flabel">사람 담당</span>'+
+  h+='<div class="frow"><span class="flabel">사람·상태</span>'+
     '<select class="fsel" data-act="f-person" aria-label="사람 담당 필터">'+
       '<option value="all"'+(f.person==="all"?" selected":"")+'>전체 담당자</option>'+
       people.map(function(p){return '<option value="'+esc(p)+'"'+(f.person===p?" selected":"")+'>'+esc(p)+'</option>';}).join("")+
     '</select>'+
-    ['all','wait','prog','reply','done','late'].map(function(s){
-      var lab = s==="all"?"전체 상태":(s==="late"?"지남":ST[s].label);
-      return '<button class="chip '+(f.status===s?"on":"")+'" data-act="f-status" data-v="'+s+'">'+lab+'</button>';
+    ['all','open','wait','prog','reply','dec','done','late','today'].map(function(s){
+      return '<button class="chip '+(f.status===s?"on":"")+'" data-act="f-status" data-v="'+s+'" aria-pressed="'+(f.status===s)+'">'+statusLabel(s)+'</button>';
     }).join("")+
   '</div></div>';
 
   if(list.length!==73 || active){ h+='<p class="count">표시 <b>'+list.length+'</b>건 / 73건</p>'; }
 
+  /* 결정 필터 — 회장님이 정할 일을 바로 정할 수 있게 */
+  if(f.status==="dec"){
+    var dd=pendingDecisions();
+    h+='<div class="card" style="border-color:rgba(240,180,94,.28)">'+
+      '<div class="ch"><h2>회장님 결정을 기다립니다 <span class="num">'+dd.length+'</span></h2></div>'+
+      (dd.length? dd.map(decItem).join("") : '<p class="empty">결정을 기다리는 일이 없습니다. 좋습니다.</p>')+
+      '<p class="note">업무 카드의 상태를 ‘결정 대기’로 바꾸면 여기에도 함께 모입니다.</p></div>';
+  }
+
   if(!list.length){
-    h+='<div class="card"><p class="empty">조건에 맞는 업무가 없습니다.</p>'+
+    h+='<div class="card"><p class="empty">조건에 맞는 업무가 없습니다.'+
+      (f.status!=="all"? ' 「'+esc(statusLabel(f.status))+'」 기준입니다.':'')+'</p>'+
       '<button class="btn sm ghost" data-act="f-reset" style="margin-top:8px">필터 지우기</button></div>';
   } else if(f.phase==="all"){
     PHASES.forEach(function(p){
@@ -1417,10 +1643,17 @@ function renderBoard(){
 }
 
 /* ── 담당 ───────────────────────────────────────────── */
+/* 사람 담당 9명 = 실제 사람. ‘자동(앱)’·‘연지(연동)’는 연락처 대상이 아니라 뺀다. */
+function contactPeople(){
+  return Object.keys(PEOPLE).filter(function(p){
+    return !CONTACT_SKIP[p] && TASKS.some(function(t){ return t.person===p; });
+  });
+}
 function renderTeam(){
-  var h='<div class="board-title"><div><h1>담당</h1><p>AI 9명 · 사람 9명</p></div></div>'+
+  var ppl=contactPeople();
+  var h='<div class="board-title"><div><h1>담당</h1><p>AI 9명 · 사람 '+ppl.length+'명</p></div></div>'+
     '<div class="seg"><button class="'+(S.peopleTab==="ai"?"on":"")+'" data-act="people-tab" data-v="ai">AI 9명</button>'+
-    '<button class="'+(S.peopleTab==="people"?"on":"")+'" data-act="people-tab" data-v="people">사람 9명</button></div>';
+    '<button class="'+(S.peopleTab==="people"?"on":"")+'" data-act="people-tab" data-v="people">사람 '+ppl.length+'명</button></div>';
 
   if(S.peopleTab==="ai"){
     h+=AI_ORDER.map(function(a){
@@ -1430,23 +1663,43 @@ function renderTeam(){
       var phs=[];
       ts.forEach(function(t){ if(phs.indexOf(t.ph)<0) phs.push(t.ph); });
       return '<button class="person" data-act="pick-agent" data-v="'+a+'">'+
-        '<span class="glyph">'+AIS[a].g+'</span>'+
-        '<span class="info"><b>'+a+'</b><span>'+esc(AIS[a].role)+' · P'+phs.join(" P")+'</span></span>'+
+        '<span class="glyph" style="font-size:11px;letter-spacing:-.03em;font-weight:900">'+esc(AIS[a].kr.split("·")[0])+'</span>'+
+        '<span class="info"><b>'+esc(a)+'</b><span>'+esc(AIS[a].kr)+' · P'+phs.join(" P")+'</span></span>'+
         '<span class="cnt">'+d+'/'+ts.length+' 완료<i>진행 '+pr+'</i></span></button>';
     }).join("");
   } else {
-    var people=Object.keys(PEOPLE).filter(function(p){return TASKS.some(function(t){return t.person===p;});});
-    h+=people.map(function(p){
+    var withPh=0, askedN=0, doneN=0;
+    var cards=ppl.map(function(p){
       var ts=TASKS.filter(function(t){return t.person===p;});
       var d=ts.filter(function(t){return taskStatus(t)==="done";}).length;
       var rep=ts.filter(function(t){return taskStatus(t)==="reply";}).length;
-      return '<button class="person" data-act="pick-person" data-v="'+esc(p)+'">'+
-        '<span class="glyph">'+esc(p.slice(0,1))+'</span>'+
-        '<span class="info"><b>'+esc(p)+'</b><span>'+esc(PEOPLE[p])+' · 맡은 일 '+ts.length+'건</span></span>'+
-        '<span class="cnt">'+d+' 완료<i>회신 대기 '+rep+'</i></span></button>';
+      var ct=contactOf(p);
+      var nm=(ct.name||"").trim()||p;
+      var ph=String(ct.phone||"").trim();
+      var r=REPLY[ct.reply]||REPLY.none;
+      if(ph) withPh++;
+      if(ct.reply==="asked") askedN++;
+      if(ct.reply==="done") doneN++;
+      return '<article class="pcard" data-person="'+esc(p)+'">'+
+        '<button class="phit" data-act="pick-person" data-v="'+esc(p)+'" aria-label="'+esc(nm)+' 맡은 업무 보기">'+
+          '<span class="glyph" aria-hidden="true">'+esc(nm.slice(0,1))+'</span>'+
+          '<span class="info"><b>'+esc(nm)+'</b><span>'+(ct.name&&ct.name!==p? esc(p)+' · ':'')+esc(PEOPLE[p])+' · 맡은 일 '+ts.length+'건</span></span>'+
+          '<span class="cnt">'+d+' 완료<i>미완료 '+(ts.length-d)+'</i></span></button>'+
+        '<div class="prow2">'+
+          '<button class="ph'+(ph?'':' empty')+'" data-act="contact-edit" data-v="'+esc(p)+'" aria-label="'+esc(p)+' 연락처 넣기·고치기">'+
+            '<span>'+(ph?esc(ph):'연락처 넣기')+'</span></button>'+
+          (ph? '<a class="act2 tel" href="'+esc(telHref(ph))+'" aria-label="'+esc(nm)+'에게 전화">전화</a>'
+              : '<button class="act2 tel off" data-act="contact-edit" data-v="'+esc(p)+'" aria-label="전화번호를 먼저 넣어 주세요">전화</button>')+
+          (ph? '<a class="act2 sms" href="'+esc(smsHref(ph))+'" aria-label="'+esc(nm)+'에게 문자">문자</a>'
+              : '<button class="act2 sms off" data-act="contact-edit" data-v="'+esc(p)+'" aria-label="전화번호를 먼저 넣어 주세요">문자</button>')+
+          '<button class="rbtn '+r.cls+'" data-act="reply" data-v="'+esc(p)+'" aria-label="'+esc(nm)+' 회신 상태 '+r.label+', 눌러서 바꾸기">'+r.label+'</button>'+
+        '</div></article>';
     }).join("");
+    h+='<div class="pcount"><span>연락처 <b>'+withPh+'</b>/'+ppl.length+'</span>'+
+      '<span>요청함 <b>'+askedN+'</b></span><span>회신완료 <b>'+doneN+'</b></span></div>'+
+      '<p class="hint" style="margin:0 2px 10px">번호를 넣으면 전화·문자 버튼이 살아납니다. 오른쪽 배지를 누를 때마다 미요청 → 요청함 → 회신완료로 바뀝니다.</p>'+cards;
   }
-  h+='<p class="foot">AI 담당을 누르면 그 담당의 업무만 보이는 보드로 갑니다. 사람 담당은 연락처·회신 상태를 B5에서 붙입니다.</p>';
+  h+='<p class="foot">AI 담당을 누르면 그 담당의 업무만 보이는 보드로 가고, 사람 담당 카드를 누르면 그 사람의 업무만 모입니다. 연락처·회신 표시는 이 기기(브라우저)에만 저장되고 밖으로 나가지 않습니다.</p>';
   return h;
 }
 
@@ -1568,7 +1821,7 @@ function renderGuide(){
     '<div><h1>안내</h1><p>여는 방법 · 링크 · QR</p></div></div>';
   h+='<div class="card"><div class="ch"><h2>내 링크</h2><span class="side">링크 하나면 열립니다</span></div>'+
     '<div class="urlbox"><code>'+esc(url)+'</code><button class="btn sm" data-act="copy-link">링크 복사</button></div>'+
-    '<div class="qrwrap"><div class="qrbox"><svg viewBox="0 0 148 148" class="segno"><g transform="scale(4)"><path fill="#fff" d="M0 0h37v37h-37z"/><path class="qrline" stroke="#0e1522" d="M0 0.5h7M11 0.5h3M15 0.5h2M18 0.5h1M20 0.5h1M26 0.5h1M30 0.5h7M0 1.5h1M6 1.5h1M8 1.5h5M14 1.5h1M18 1.5h3M28 1.5h1M30 1.5h1M36 1.5h1M0 2.5h1M2 2.5h3M6 2.5h1M8 2.5h5M15 2.5h1M17 2.5h2M20 2.5h4M25 2.5h1M27 2.5h1M30 2.5h1M32 2.5h3M36 2.5h1M0 3.5h1M2 3.5h3M6 3.5h1M8 3.5h2M11 3.5h3M16 3.5h1M18 3.5h1M20 3.5h1M23 3.5h1M25 3.5h2M30 3.5h1M32 3.5h3M36 3.5h1M0 4.5h1M2 4.5h3M6 4.5h1M8 4.5h1M10 4.5h5M16 4.5h1M18 4.5h4M24 4.5h3M28 4.5h1M30 4.5h1M32 4.5h3M36 4.5h1M0 5.5h1M6 5.5h1M8 5.5h7M17 5.5h1M26 5.5h1M28 5.5h1M30 5.5h1M36 5.5h1M0 6.5h7M8 6.5h1M10 6.5h1M12 6.5h1M14 6.5h1M16 6.5h1M18 6.5h1M20 6.5h1M22 6.5h1M24 6.5h1M26 6.5h1M28 6.5h1M30 6.5h7M10 7.5h1M12 7.5h4M19 7.5h1M23 7.5h1M27 7.5h2M2 8.5h1M5 8.5h5M13 8.5h1M15 8.5h1M17 8.5h1M19 8.5h6M26 8.5h1M29 8.5h1M31 8.5h5M0 9.5h1M3 9.5h2M11 9.5h1M14 9.5h1M17 9.5h3M22 9.5h2M25 9.5h1M27 9.5h5M33 9.5h2M36 9.5h1M0 10.5h1M3 10.5h1M6 10.5h1M8 10.5h2M11 10.5h2M15 10.5h1M18 10.5h1M22 10.5h3M27 10.5h1M29 10.5h2M32 10.5h1M34 10.5h1M36 10.5h1M1 11.5h2M7 11.5h1M11 11.5h2M15 11.5h1M19 11.5h2M23 11.5h2M26 11.5h2M31 11.5h3M35 11.5h2M2 12.5h1M6 12.5h2M9 12.5h1M13 12.5h3M17 12.5h1M19 12.5h1M21 12.5h1M23 12.5h1M27 12.5h2M30 12.5h1M33 12.5h1M36 12.5h1M2 13.5h1M4 13.5h2M9 13.5h1M12 13.5h1M16 13.5h2M19 13.5h1M21 13.5h1M23 13.5h1M25 13.5h1M27 13.5h5M34 13.5h1M36 13.5h1M0 14.5h1M3 14.5h4M8 14.5h2M12 14.5h1M16 14.5h1M18 14.5h3M22 14.5h2M25 14.5h1M27 14.5h2M30 14.5h5M36 14.5h1M2 15.5h1M7 15.5h1M9 15.5h2M12 15.5h4M17 15.5h2M21 15.5h4M27 15.5h4M32 15.5h2M1 16.5h2M4 16.5h3M9 16.5h1M11 16.5h2M14 16.5h1M20 16.5h2M28 16.5h3M35 16.5h1M0 17.5h1M4 17.5h2M8 17.5h6M15 17.5h1M19 17.5h2M25 17.5h1M27 17.5h2M30 17.5h1M36 17.5h1M0 18.5h3M4 18.5h3M9 18.5h2M12 18.5h4M17 18.5h1M20 18.5h1M22 18.5h3M27 18.5h1M30 18.5h1M34 18.5h1M36 18.5h1M4 19.5h2M8 19.5h3M15 19.5h2M18 19.5h1M21 19.5h2M26 19.5h2M29 19.5h1M31 19.5h1M33 19.5h1M36 19.5h1M2 20.5h1M4 20.5h1M6 20.5h2M10 20.5h8M19 20.5h1M26 20.5h3M30 20.5h1M33 20.5h1M35 20.5h1M1 21.5h2M4 21.5h2M8 21.5h1M10 21.5h2M17 21.5h1M20 21.5h1M22 21.5h1M24 21.5h2M27 21.5h1M30 21.5h2M34 21.5h1M36 21.5h1M5 22.5h3M10 22.5h1M12 22.5h3M16 22.5h2M20 22.5h1M22 22.5h3M27 22.5h2M30 22.5h3M34 22.5h3M2 23.5h1M4 23.5h1M9 23.5h2M12 23.5h3M16 23.5h2M20 23.5h1M26 23.5h2M31 23.5h1M33 23.5h1M36 23.5h1M1 24.5h2M4 24.5h1M6 24.5h3M11 24.5h1M21 24.5h1M23 24.5h4M30 24.5h2M35 24.5h2M2 25.5h2M5 25.5h1M8 25.5h1M13 25.5h1M15 25.5h1M19 25.5h4M24 25.5h1M27 25.5h2M30 25.5h1M34 25.5h1M36 25.5h1M0 26.5h3M4 26.5h4M16 26.5h1M21 26.5h1M24 26.5h1M27 26.5h1M29 26.5h2M32 26.5h3M36 26.5h1M2 27.5h1M4 27.5h1M8 27.5h1M10 27.5h2M13 27.5h2M16 27.5h3M20 27.5h1M22 27.5h3M26 27.5h1M28 27.5h3M33 27.5h1M36 27.5h1M0 28.5h4M5 28.5h4M11 28.5h3M15 28.5h1M17 28.5h1M21 28.5h1M27 28.5h6M8 29.5h4M13 29.5h1M20 29.5h1M22 29.5h4M28 29.5h1M32 29.5h2M36 29.5h1M0 30.5h7M8 30.5h1M11 30.5h1M13 30.5h2M16 30.5h1M18 30.5h3M22 30.5h2M25 30.5h1M28 30.5h1M30 30.5h1M32 30.5h3M36 30.5h1M0 31.5h1M6 31.5h1M8 31.5h2M11 31.5h1M15 31.5h3M22 31.5h2M28 31.5h1M32 31.5h2M0 32.5h1M2 32.5h3M6 32.5h1M9 32.5h3M14 32.5h1M16 32.5h1M19 32.5h3M23 32.5h2M26 32.5h7M36 32.5h1M0 33.5h1M2 33.5h3M6 33.5h1M10 33.5h1M13 33.5h1M15 33.5h3M19 33.5h1M25 33.5h1M28 33.5h1M32 33.5h3M36 33.5h1M0 34.5h1M2 34.5h3M6 34.5h1M8 34.5h1M17 34.5h2M20 34.5h5M27 34.5h2M32 34.5h2M35 34.5h2M0 35.5h1M6 35.5h1M10 35.5h4M16 35.5h3M20 35.5h2M26 35.5h1M28 35.5h3M0 36.5h7M10 36.5h1M12 36.5h1M17 36.5h1M21 36.5h1M23 36.5h1M28 36.5h1M30 36.5h1M32 36.5h1M36 36.5h1"/></g></svg></div><div style="flex:1;min-width:190px">'+
+    '<div class="qrwrap"><div class="qrbox"><svg viewBox="0 0 148 148" class="segno"><g transform="scale(4)"><path fill="#fff" d="M0 0h37v37h-37z"/><path class="qrline" stroke="#0e1522" d="M0 0.5h7m4 0h3m1 0h2m1 0h1m1 0h1m5 0h1m3 0h7m-37 1h1m5 0h1m1 0h5m1 0h1m3 0h3m7 0h1m1 0h1m5 0h1m-37 1h1m1 0h3m1 0h1m1 0h5m2 0h1m1 0h2m1 0h4m1 0h1m1 0h1m2 0h1m1 0h3m1 0h1m-37 1h1m1 0h3m1 0h1m1 0h2m1 0h3m2 0h1m1 0h1m1 0h1m2 0h1m1 0h2m3 0h1m1 0h3m1 0h1m-37 1h1m1 0h3m1 0h1m1 0h1m1 0h5m1 0h1m1 0h4m2 0h3m1 0h1m1 0h1m1 0h3m1 0h1m-37 1h1m5 0h1m1 0h7m2 0h1m8 0h1m1 0h1m1 0h1m5 0h1m-37 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-27 1h1m1 0h4m3 0h1m3 0h1m3 0h2m-27 1h1m2 0h5m3 0h1m1 0h1m1 0h1m1 0h6m1 0h1m2 0h1m1 0h5m-36 1h1m2 0h2m6 0h1m2 0h1m2 0h3m2 0h2m1 0h1m1 0h5m1 0h2m1 0h1m-37 1h1m2 0h1m2 0h1m1 0h2m1 0h2m2 0h1m2 0h1m3 0h3m2 0h1m1 0h2m1 0h1m1 0h1m1 0h1m-36 1h2m4 0h1m3 0h2m2 0h1m3 0h2m2 0h2m1 0h2m3 0h3m1 0h2m-35 1h1m3 0h2m1 0h1m3 0h3m1 0h1m1 0h1m1 0h1m1 0h1m3 0h2m1 0h1m2 0h1m2 0h1m-35 1h1m1 0h2m3 0h1m2 0h1m3 0h2m1 0h1m1 0h1m1 0h1m1 0h1m1 0h5m2 0h1m1 0h1m-37 1h1m2 0h4m1 0h2m2 0h1m3 0h1m1 0h3m1 0h2m1 0h1m1 0h2m1 0h5m1 0h1m-35 1h1m4 0h1m1 0h2m1 0h4m1 0h2m2 0h4m2 0h4m1 0h2m-33 1h2m1 0h3m2 0h1m1 0h2m1 0h1m5 0h2m6 0h3m4 0h1m-36 1h1m3 0h2m2 0h6m1 0h1m3 0h2m4 0h1m1 0h2m1 0h1m5 0h1m-37 1h3m1 0h3m2 0h2m1 0h4m1 0h1m2 0h1m1 0h3m2 0h1m2 0h1m3 0h1m1 0h1m-33 1h2m2 0h3m4 0h2m1 0h1m2 0h2m3 0h2m1 0h1m1 0h1m1 0h1m2 0h1m-35 1h1m1 0h1m1 0h2m2 0h8m1 0h1m6 0h3m1 0h1m2 0h1m1 0h1m-35 1h2m1 0h2m2 0h1m1 0h2m5 0h1m2 0h1m1 0h1m1 0h2m1 0h1m2 0h2m2 0h1m1 0h1m-32 1h3m2 0h1m1 0h3m1 0h2m2 0h1m1 0h3m2 0h2m1 0h3m1 0h3m-35 1h1m1 0h1m4 0h2m1 0h3m1 0h2m2 0h1m5 0h2m3 0h1m1 0h1m2 0h1m-36 1h2m1 0h1m1 0h3m2 0h1m9 0h1m1 0h4m3 0h2m3 0h2m-35 1h2m1 0h1m2 0h1m4 0h1m1 0h1m3 0h4m1 0h1m2 0h2m1 0h1m3 0h1m1 0h1m-37 1h3m1 0h4m8 0h1m4 0h1m2 0h1m2 0h1m1 0h2m1 0h3m1 0h1m-35 1h1m1 0h1m3 0h1m1 0h2m1 0h2m1 0h3m1 0h1m1 0h3m1 0h1m1 0h3m2 0h1m2 0h1m-37 1h4m1 0h4m2 0h3m1 0h1m1 0h1m3 0h1m5 0h6m-25 1h4m1 0h1m6 0h1m1 0h4m2 0h1m3 0h2m2 0h1m-37 1h7m1 0h1m2 0h1m1 0h2m1 0h1m1 0h3m1 0h2m1 0h1m2 0h1m1 0h1m1 0h3m1 0h1m-37 1h1m5 0h1m1 0h2m1 0h1m3 0h3m4 0h2m4 0h1m3 0h2m-34 1h1m1 0h3m1 0h1m2 0h3m2 0h1m1 0h1m2 0h3m1 0h2m1 0h7m3 0h1m-37 1h1m1 0h3m1 0h1m3 0h1m2 0h1m1 0h3m1 0h1m5 0h1m2 0h1m3 0h3m1 0h1m-37 1h1m1 0h3m1 0h1m1 0h1m8 0h2m1 0h5m2 0h2m3 0h2m1 0h2m-37 1h1m5 0h1m3 0h4m2 0h3m1 0h2m4 0h1m1 0h3m-31 1h7m3 0h1m1 0h1m4 0h1m3 0h1m1 0h1m4 0h1m1 0h1m1 0h1m3 0h1"/></g></svg></div><div style="flex:1;min-width:190px">'+
       '<ol class="qsteps"><li>카톡·문자로 받은 주소를 누르면 바로 열립니다.</li>'+
       '<li>브라우저 메뉴에서 <b>홈 화면에 추가</b> → 아이콘으로 엽니다.</li>'+
       '<li>QR 한 장을 인쇄해 도우미에게 나눠 줍니다(현장 모드).</li></ol>'+
@@ -1649,22 +1902,55 @@ function openContestSheet(){
 function openTask(id){
   var t=TASKS.filter(function(x){return x.id===id;})[0]; if(!t) return;
   var st=stInfo(t);
+  var docs=taskDocs(t);
+  var ct=(PEOPLE[t.person] && !CONTACT_SKIP[t.person]) ? contactOf(t.person) : null;
   var h='<div class="sh-head"><div style="flex:1"><span class="tid">'+t.id+'</span>'+
       '<h2>'+esc(t.title)+'</h2></div><button class="x" data-act="close-sheet" aria-label="닫기">✕</button></div>'+
     '<div class="tags"><span class="tag">P'+t.ph+' '+PHASES[t.ph].name+'</span>'+
-      '<span class="tag">'+AIS[t.ai].g+' '+t.ai+'</span><span class="tag">'+esc(t.person)+'</span>'+
+      '<span class="tag">'+esc(t.ai)+' · '+esc(AIS[t.ai].kr)+'</span><span class="tag">'+esc(t.person)+'</span>'+
       '<span class="tag">'+dueText(t)+'</span>'+
       (st.late?'<span class="tag" style="color:#FFA8A2;border-color:rgba(255,139,132,.4)">지남</span>':'')+'</div>'+
-    '<div class="blk"><h3>🤖 AI가 하는 일 — '+t.ai+'</h3><p>'+esc(t.out)+'</p></div>'+
+    '<div class="blk"><h3>상태 — 한 번에 고르기</h3>'+
+      '<p class="stnow">지금: <b>'+st.label+'</b>'+(st.late?' · 기한 지남':'')+'</p>'+
+      '<div class="segbtns">'+
+      Object.keys(ST).map(function(k){
+        return '<button aria-pressed="'+(st.key===k)+'" data-act="set-status" data-id="'+t.id+'" data-st="'+k+'">'+ST[k].label+'</button>';
+      }).join("")+'</div>'+
+      '<p class="note">카드의 상태 버튼은 차례대로 바뀌지만, 여기서는 원하는 상태를 한 번에 누르면 바로 저장됩니다.</p></div>'+
+    '<div class="blk"><h3>🤖 AI가 하는 일 — '+esc(t.ai)+'</h3><p>'+esc(t.out)+'</p></div>'+
+    (docs.length? '<div class="blk"><h3>📄 이 업무에 쓰는 문서</h3>'+docs.map(function(k){
+        var m=DOCS[k];
+        return '<button class="doclink" data-act="doc-from-task" data-doc="'+k+'" data-id="'+t.id+'" aria-label="문서함에서 '+esc(m.name)+' 바로 열기">'+
+          '<span class="dn" aria-hidden="true">'+m.no+'</span>'+
+          '<span class="dt">문서함에서 바로 열기 — '+esc(m.name)+'<small>'+esc(m.desc)+'</small></span>'+
+          '<span class="dgo" aria-hidden="true">›</span></button>';
+      }).join("")+'</div>' : '')+
     '<div class="blk"><h3>🙋 사람에게 보낼 지시 — '+esc(t.person)+'</h3>'+
       '<p>마감 '+dueLong(t)+'<br>완료 기준: '+esc(t.goal)+'</p>'+
-      '<button class="btn primary" data-act="copy" data-id="'+t.id+'">지시문 복사</button></div>'+
-    '<div class="blk"><h3>상태</h3><div class="segbtns">'+
-      Object.keys(ST).map(function(k){
-        return '<button class="'+(st.key===k?"on":"")+'" data-act="set-status" data-id="'+t.id+'" data-st="'+k+'">'+ST[k].label+'</button>';
-      }).join("")+'</div>'+
-      '<p class="note">상태를 누르면 바로 저장됩니다. 회장님 결정이 필요하면 ‘결정 대기’로 두세요.</p></div>';
+      (ct&&ct.phone? '<div class="rowbtns" style="margin:0 0 9px">'+
+        '<a class="btn sm ghost" href="'+esc(telHref(ct.phone))+'" aria-label="'+esc(t.person)+'에게 전화 ('+esc(ct.phone)+')">전화 '+esc(ct.phone)+'</a>'+
+        '<a class="btn sm ghost" href="'+esc(smsHref(ct.phone))+'" aria-label="'+esc(t.person)+'에게 문자">문자</a></div>' : '')+
+      '<button class="btn primary" data-act="copy" data-id="'+t.id+'">지시문 복사</button></div>';
   openSheet(h);
+}
+/* ④ 연락처·회신 편집 시트 */
+function openContact(p){
+  var ct=contactOf(p);
+  var cnt=TASKS.filter(function(t){return t.person===p;}).length;
+  openSheet('<div class="sh-head"><div style="flex:1"><span class="tid">사람 담당</span>'+
+      '<h2>'+esc(p)+'</h2><p class="note">'+esc(PEOPLE[p]||"")+' · 맡은 일 '+cnt+'건</p></div>'+
+      '<button class="x" data-act="close-sheet" aria-label="닫기">✕</button></div>'+
+    '<div class="fld"><label for="ctName">실제 이름 — 비워 두면 ‘'+esc(p)+'’</label>'+
+      '<input id="ctName" type="text" value="'+esc(ct.name)+'" placeholder="'+esc(p)+'" autocomplete="off"></div>'+
+    '<div class="fld"><label for="ctPhone">전화번호</label>'+
+      '<input id="ctPhone" type="tel" inputmode="tel" value="'+esc(ct.phone)+'" placeholder="010-0000-0000" autocomplete="off"></div>'+
+    '<div class="blk"><h3>회신 상태</h3><div class="segbtns">'+
+      Object.keys(REPLY).map(function(k){
+        return '<button aria-pressed="'+(ct.reply===k)+'" data-act="reply-set" data-v="'+esc(p)+'" data-st="'+k+'">'+REPLY[k].label+'</button>';
+      }).join("")+'</div></div>'+
+    '<div class="btnrow"><button class="btn primary" data-act="contact-save" data-v="'+esc(p)+'">저장</button>'+
+      '<button class="btn ghost" data-act="close-sheet">닫기</button></div>'+
+    '<p class="note" style="margin-top:10px">이름·전화번호는 이 기기(브라우저)에만 저장됩니다. 앱이 문자를 보내지는 않고, 전화·문자를 누르면 휴대폰의 전화·메시지 앱이 열립니다.</p>');
 }
 function openCopy(id){
   var t=TASKS.filter(function(x){return x.id===id;})[0]; if(!t) return;
@@ -1714,8 +2000,15 @@ function doCopy(txt,label){
   } else fallback();
 }
 
-/* ── 온보딩 ─────────────────────────────────────────── */
+/* ── 온보딩 ─────────────────────────────────────────
+   2026-12-11 — 3장 안내는 첫 1회만 자동으로 뜨고, ‘건너뛰기/시작하기’를 누르면
+   이 기기에 완료를 남깁니다. 이후에는 상단 ? 버튼으로만 다시 열립니다. */
 var OB_SLIDE=0;
+var LS_ONB = "sr.b1.onboarded";
+function obDone(){
+  if(S.onboarded) return true;
+  try{ return localStorage.getItem(LS_ONB)==="1"; }catch(e){ return false; }
+}
 function obHTML(i){
   var arts=[
     '<div class="mini7">'+PHASES.map(function(p,k){
@@ -1766,7 +2059,9 @@ function obGo(n){
     '<button class="ob-skip" data-act="ob-skip">건너뛰기</button></div>'+obHTML(n);
 }
 function closeOnboard(){
-  S.onboarded=true; save();
+  S.onboarded=true;
+  try{ localStorage.setItem(LS_ONB,"1"); }catch(e){}
+  save();
   var el=document.getElementById("onboard");
   el.classList.remove("open"); el.setAttribute("aria-hidden","true"); el.innerHTML="";
 }
@@ -2440,6 +2735,50 @@ document.addEventListener("click",function(e){
   var a=el.getAttribute("data-act"), id=el.getAttribute("data-id"), v=el.getAttribute("data-v");
 
   if(a==="tab"){ go(el.getAttribute("data-tab")); return; }
+  if(a==="stat"){
+    /* ① 요약 배지 → 해당 필터가 걸린 업무 탭 */
+    S.filters={phase:"all",agent:"all",person:"all",status:v||"all"};
+    save(); go("board");
+    var stn=filtered().length;
+    toast("업무 탭 — "+statusLabel(v||"all")+" "+stn+"건");
+    return;
+  }
+  if(a==="today-more"){
+    S.todayOpen=!S.todayOpen; save(); render();
+    var tc=document.getElementById("todayCard");
+    if(tc&&tc.scrollIntoView) tc.scrollIntoView({block:"start"});
+    return;
+  }
+  if(a==="contact-edit"){ openContact(v); return; }
+  if(a==="contact-save"){
+    var c3=contactOf(v);
+    var nEl=document.getElementById("ctName"), phEl=document.getElementById("ctPhone");
+    c3.name=((nEl&&nEl.value)||"").trim();
+    c3.phone=((phEl&&phEl.value)||"").trim();
+    save(); closeSheet(); render();
+    toast(v+(c3.phone? " — 연락처를 저장했습니다" : " — 연락처를 비웠습니다"));
+    return;
+  }
+  if(a==="reply"){
+    var cp=contactOf(v);
+    cp.reply=REPLY_CYCLE[cp.reply]||"none"; save(); render();
+    toast(v+" — 회신 "+(REPLY[cp.reply]||REPLY.none).label);
+    return;
+  }
+  if(a==="reply-set"){
+    var c4=contactOf(v); c4.reply=el.getAttribute("data-st"); save();
+    var rb=panel.querySelectorAll('[data-act="reply-set"]');
+    for(var bi=0;bi<rb.length;bi++) rb[bi].setAttribute("aria-pressed", String(rb[bi].getAttribute("data-st")===c4.reply));
+    toast("회신 상태 — "+(REPLY[c4.reply]||REPLY.none).label);
+    return;
+  }
+  if(a==="doc-from-task"){
+    var dk=el.getAttribute("data-doc"); if(!DOCS[dk]) return;
+    closeSheet(); go("docs");
+    setTimeout(function(){ openDoc(dk); },120);
+    toast("문서함 — "+DOCS[dk].name);
+    return;
+  }
   if(a==="board-view"){ S.boardView=el.getAttribute("data-v"); save(); render(); return; }
   if(a==="tick"){
     var cur0=taskStatus({id:id});
@@ -2602,7 +2941,7 @@ document.addEventListener("click",function(e){
     return;
   }
   if(a==="reset"){
-    try{ localStorage.removeItem(LS_KEY); }catch(e){}
+    try{ localStorage.removeItem(LS_KEY); localStorage.removeItem(LS_ONB); }catch(e){}
     S=defaults(); closeSheet(); render(); openOnboard(); toast("처음 상태로 되돌렸습니다"); return;
   }
   if(a==="replay"){ openOnboard(); return; }
@@ -2711,7 +3050,7 @@ function setPath(path,val){
 
 /* ── 시작 ───────────────────────────────────────────── */
 render();
-if(!S.onboarded){ openOnboard(); }
+if(!obDone()){ openOnboard(); }
 window.addEventListener("storage",function(ev){ if(ev.key===LS_KEY){ S=load(); render(); } });
 })();
 </script>
