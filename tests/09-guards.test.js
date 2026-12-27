@@ -1,0 +1,23 @@
+"use strict";
+const test = require("node:test"), assert = require("node:assert"), H = require("./harness.js");
+const C = H.loadCore(), P = H.plain;
+test("활성 모델 목록에 퇴역 모델이 없다", () => { for (const t of Object.keys(C.AI_MODELS)) for (const m of C.AI_MODELS[t]) { assert.ok(!C.AI_RETIRED[t].includes(m), m); if (!(C.AI_UPGRADE[t] || []).includes(m)) assert.equal(C.migrateModel(t, m), m); } });
+test("퇴역 모델 이름은 새 기본 모델로 바뀐다", () => { for (const t of Object.keys(C.AI_RETIRED)) for (const m of C.AI_RETIRED[t]) assert.equal(C.migrateModel(t, m), C.AI_MODELS[t][0], m); assert.equal(C.migrateModel("claude", "claude-sonnet-5-5"), "claude-sonnet-5-6"); assert.equal(C.migrateModel("gemini", ""), "gemini-3.8-flash"); });
+test("검색 노출 금지 메타가 있다", () => assert.ok(H.html.includes('<meta name="robots" content="noindex, nofollow">')));
+test("정식 공개 주소가 코드에 없고 앱 주소는 시험용이다", () => { assert.ok(!H.html.includes("sr-contest")); assert.ok(H.html.includes("https://gdhan77-cell.github.io/sr-hq-test/")); });
+test("외부 스크립트·스타일·글꼴을 불러오지 않는다", () => { assert.doesNotMatch(H.html, /<script[^>]+src=|<link[^>]+rel=["']?stylesheet|@import|@font-face|url\(\s*["']?https?:/i); });
+test("실제처럼 보이는 API 키가 없다", () => assert.doesNotMatch(H.html, /AIza[0-9A-Za-z_-]{30,}|gsk_[0-9A-Za-z]{30,}|sk-(ant|or)-[0-9A-Za-z-]{20,}/));
+test("escHtml이 다섯 글자를 모두 바꾼다", () => assert.equal(C.escHtml("&<>\"'"), "&amp;&lt;&gt;&quot;&#39;"));
+test("이름·작품·담당·대회명에 넣은 태그가 화면과 인쇄물에 그대로 나오지 않는다", () => {
+  const X = '"><img src=x onerror=alert(1)>', s = P(C.createContest(C.defaults(), { name: "제17회 " + X, date: "2027-05-15", venue: X, addr: X }).state);
+  const ro = s.rosters.SR17; ro.participants = [{ no: 1, name: X, org: X, poem: X, poet: X, phone: X }]; ro.judges = Array.from({ length: 5 }, () => ({ name: X, org: X, role: "심사위원" })); ro.guests = [{ name: X, org: X }]; ro.staff = [{ name: X, org: X }];
+  s.scores.SR17 = { 1: [90, 90, 90, 90, 90] }; Object.assign(s.chair, { name: X, title: X, org: X, phone: X, signOff: X }); s.charter.memo = X; s.charter.fileName = X; s.onboarded = true;
+  for (const k of Object.keys(C.PEOPLE)) s.contacts[k] = { name: X, phone: X, reply: "asked" }; s.peopleTab = "people";
+  const a = H.loadApp({ storage: { [H.KEY]: JSON.stringify(s) } }), out = {};
+  for (const f of ["renderHome", "renderBoard", "renderTeam", "renderScore", "renderDocs", "renderRoster", "renderSettings", "renderGuide"]) out[f] = a.app[f]();
+  for (const f of ["docProgram", "docScore", "docTally"]) out[f] = a.app[f]().join(""); for (const f of ["docBadges", "docSeats"]) out[f] = a.app[f]("all").join("");
+  a.app.openDraft("notice"); out.draft = a.el("panel").innerHTML; a.app.openNewContest("SR17"); out.nc = a.el("panel").innerHTML; a.app.openContact(Object.keys(C.PEOPLE)[0]); out.contact = a.el("panel").innerHTML; a.app.openTask("P0-01"); out.task = a.el("panel").innerHTML; out.top = a.el("topbar").innerHTML;
+  for (const k of Object.keys(out)) assert.ok(!out[k].includes("<img src=x"), k);
+  assert.ok(out.docTally.includes("&lt;img src=x"));
+});
+test("직인은 그림 DataURL만 받는다", () => { assert.ok(C.safeSeal("data:image/png;base64,AAAA")); for (const x of ["javascript:alert(1)", "data:image/svg+xml;base64,AAAA", 'data:image/png;base64,AA"onerror=', "data:text/html;base64,AAAA", {}]) assert.equal(C.safeSeal(x), ""); });
