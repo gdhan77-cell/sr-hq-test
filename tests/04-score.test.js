@@ -13,9 +13,11 @@ test("입력 검사: 빈칸·소수·전각·범위 밖·글자", () => {
   assert.equal(C.parseScore("", 100).value, null); assert.equal(C.parseScore("91.5", 100).value, 91.5); assert.equal(C.parseScore("９０", 100).value, 90);
   for (const x of ["-1", "101", "abc", "1e2", "NaN"]) assert.equal(C.parseScore(x, 100).ok, false, x);
 });
-test("평균이 같으면 공동 순위이고 최고점, 참가번호 순으로 놓는다", () => {
+test("평균이 같으면 공동 순위이고 최고점 순으로 놓되, 최고점까지 같으면 위원장 결정을 기다린다", () => {
   const t = C.rankRows(rows([[80, 80, 80, 80, 80], [70, 80, 80, 80, 90], [80, 80, 80, 80, 80], [70, 70, 70, 70, 70]]), A11);
-  assert.deepEqual(P(t.ranked.map(x => x.no)), [2, 1, 3, 4]); assert.deepEqual(P(t.ranked.map(x => x.rank)), [1, 1, 1, 4]); assert.equal(t.ranked[0].tieCount, 3); assert.match(t.ranked[0].tieBreak, /최고점/);
+  assert.deepEqual(P(t.ranked.map(x => x.no)), [2, 1, 3, 4]); assert.deepEqual(P(t.ranked.map(x => x.rank)), [1, 1, 1, 4]); assert.deepEqual(P(t.ranked.map(x => x.pos)), [1, 2, 3, 4]);
+  assert.equal(t.ranked[0].tieCount, 3); assert.equal(t.ranked[0].tieBreak, "최고점 순"); assert.deepEqual(P(t.ranked.map(x => x.tiePending)), [false, true, true, false]);
+  assert.equal(t.ranked[1].tieBreak, "최고점까지 같음"); for (const x of t.ranked) assert.doesNotMatch(x.tieBreak + C.tieText(x), /참가번호/);
 });
 for (const [n, a, want] of [[11, A11, [1, 1, 2, 3, 4]], [13, A13, [3, 1, 2, 3, 4]]]) test(n + "명 시상을 등급대로 배정한다", () => {
   const t = C.rankRows(rows(Array.from({ length: 18 }, (_, i) => Array(5).fill(99 - i))), a);

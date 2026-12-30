@@ -616,6 +616,7 @@ body.pvlock{overflow:hidden}
 .tally td.ex{color:#666}
 .tally td.pm{font-size:7.4pt;text-align:left;padding-left:1.2mm;line-height:1.25}
 .tally td.gr{font-weight:800}
+.tally small.tw{font-size:5.8pt;font-weight:700}
 .tally tr.top td{background:#FAF6E8}
 .tallnote{font-family:var(--kr);font-size:7.2pt;color:#555;line-height:1.6;margin-top:2.4mm}
 
@@ -856,6 +857,7 @@ html.fs-large{--fs:1.17}
 .ra{text-align:right;white-space:nowrap}
 .ra b{display:block;font-size:calc(17px * var(--fs));font-variant-numeric:tabular-nums}
 .ra span{font-size:calc(13px * var(--fs));font-weight:800;color:var(--gold)}
+.tiedraft{color:var(--gold);font-weight:700}
 .tiebadge{display:inline-block;margin-left:5px;padding:0 7px;border-radius:999px;font-size:calc(12.5px * var(--fs));font-weight:800;color:#FFD08A;border:1px solid rgba(240,180,94,.5);background:rgba(240,180,94,.12);white-space:nowrap}
 .gblk{padding:8px 0;border-bottom:1px solid var(--line2);font-size:calc(14px * var(--fs));line-height:1.6;color:var(--ink2)}
 .gblk h3{font-size:calc(15px * var(--fs));color:var(--gold)}
@@ -1176,9 +1178,9 @@ function defaults(){
     chair:{name:"정인성",title:"수원시낭송가협회 회장",org:"수원시낭송가협회",
            phone:"",seal:"",signOff:"— 정인성"},
     contests:{
-      SR16:{date:"2026-11-08",judges:5,scoreMode:"trim",scoreMax:100,status:st16,start:"14:00",
+      SR16:{date:"2026-11-08",judges:5,scoreMode:"trim",scoreMax:100,tieRule:"high",status:st16,start:"14:00",
             awards:{"대상":1,"금상":1,"은상":2,"동상":3,"장려상":4},venue:"상상캠퍼스 교육1964 컨퍼런스홀"},
-      SR6:{date:"2026-12-12",judges:5,scoreMode:"trim",scoreMax:100,status:st6,start:"14:00",
+      SR6:{date:"2026-12-12",judges:5,scoreMode:"trim",scoreMax:100,tieRule:"high",status:st6,start:"14:00",
             awards:{"대상":3,"금상":1,"은상":2,"동상":3,"장려상":4},venue:"경기상상캠퍼스 교육1964 컨퍼런스홀"}
     },
     rosters:{ SR6:seedRoster("SR6"), SR16:seedRoster("SR16") },
@@ -1195,6 +1197,24 @@ function defaults(){
 var VERSION = 3;
 var MAX_BACKUP_BYTES = 3*1024*1024;
 var VIEWS = ["home","board","score","docs","roster","team","settings","guide"];
+/* 동점 처리 규정 — 대회별 contests[id].tieRule. 문구는 화면·문서함·인쇄물이 모두 여기서 가져다 쓴다. */
+var TIE_WAIT = "동점 재심사·심사위원장 결정 대기";
+var TIE_RULES = {
+  high:{label:"최고점 우선", split:"최고점 순", same:"최고점까지 같음",
+    note:"평균이 같으면 최고점이 높은 순으로 놓고, 최고점까지 같으면 "+TIE_WAIT+"로 둡니다.",
+    brief:"동점이면 최고점이 높은 순, 그래도 같으면 동점 재심사·심사위원장 결정으로 정합니다."},
+  trim:{label:"제외 평균 우선", split:"최고·최저 제외 평균 순", same:"제외 평균까지 같음",
+    note:"평균이 같으면 최고·최저를 뺀 평균이 높은 순으로 놓고, 그것까지 같으면 "+TIE_WAIT+"로 둡니다.",
+    brief:"동점이면 최고·최저를 뺀 평균이 높은 순, 그래도 같으면 동점 재심사·심사위원장 결정으로 정합니다."},
+  none:{label:"자동 구분 없음", split:"", same:"자동 순위 없음",
+    note:"평균이 같으면 자동으로 가르지 않고 곧바로 "+TIE_WAIT+"로 둡니다.",
+    brief:"동점이면 자동으로 가르지 않고 동점 재심사·심사위원장 결정으로 정합니다."}
+};
+function validTieRule(rule){ return typeof rule==="string" && own(TIE_RULES,rule); }
+function tieRuleOf(rule){ return TIE_RULES[validTieRule(rule)?rule:"high"]; }
+function tieRuleLabel(rule){ return tieRuleOf(rule).label; }
+function tieRuleNote(rule){ return tieRuleOf(rule).note; }
+function tieRuleShort(rule){ return tieRuleOf(rule).brief; }
 var FILTER_STATUS = ["all","open","wait","prog","reply","dec","done","late","today","left"];
 var ROSTER_GROUPS = ["participants","judges","guests","staff"];
 
@@ -1366,6 +1386,8 @@ function normalizeReport(raw, base){
     c.awards=awardsFrom(src.awards,d.awards,bad);
     c.venue=src.venue===undefined?d.venue:str(src.venue);
     c.scoreMode=src.scoreMode==="all"?"all":"trim";
+    c.tieRule=validTieRule(src.tieRule)?src.tieRule:"high";
+    if(src.tieRule!==undefined && !validTieRule(src.tieRule)) bad("동점 규정");   /* 칸이 없는 옛 저장본은 조용히 기본안 */
     var mx=toNum(src.scoreMax); c.scoreMax=(mx!==null&&mx>=1&&mx<=1000)?Math.floor(mx):100;
     var st=src.status, okSt=isObj(st); c.status={};
     if(st!==undefined && !okSt) bad("업무 상태 "+cid);
@@ -1497,7 +1519,7 @@ function createContest(S, opts){
   if(o.copyPeople && src) ["judges","guests","staff"].forEach(function(k){ roster[k]=clone(src[k]||[]); });
   var venue=str(o.venue).trim(), sc=(o.source && own(ns.contests,o.source))?ns.contests[o.source]:null;
   ns.contests[id]={date:isoDate(d), judges:roster.judges.length||5, status:status, start:validTime(o.start)||"14:00",
-    awards:clone(preset), venue:venue, scoreMode:"trim", scoreMax:(sc&&sc.scoreMax)||100,
+    awards:clone(preset), venue:venue, scoreMode:"trim", tieRule:"high", scoreMax:(sc&&sc.scoreMax)||100,
     meta:{name:name,short:shortName(name),round:round,venue:venue,addr:str(o.addr).trim(),kind:"진행",preset:clone(preset)}};
   ns.rosters[id]=roster; ns.scores[id]={}; ns.demoScores[id]=false;
   ns.decisions[id]={date:true,d5:false,d7:false};
@@ -1552,30 +1574,40 @@ function buildScoreRows(participants, scores, n, mode){
     return {no:p.no,name:p.name,org:p.org,poem:p.poem,poet:p.poet,vals:vals,sum:r.sum,avg:r.avg,excl:r.excl,complete:r.complete};
   });
 }
-function byRank(a,b){ return (b.avg-a.avg)||(b.max-a.max)||(a.no-b.no); }
-/* 순위: 평균 → 제외 전 최고점 → 참가번호. 평균이 같으면 공동 순위. */
-function rankRows(rows, awards){
+/* 순위: 평균이 같으면 공동 순위. 그 안의 표시 순서(pos)는 동점 처리 규정(tieRule)을 따르고,
+   규정으로도 갈리지 않으면 tiePending(위원장 결정 대기)으로 남긴다. 참가번호는 나열용일 뿐 판정 기준이 아니다.
+   tieGroup: 함께 결정해야 할 사람들의 묶음 번호, gradePending: 그 묶음이 등급 경계에 걸림. */
+function rankRows(rows, awards, tieRule){
+  var rule=validTieRule(tieRule)?tieRule:"high", R=TIE_RULES[rule];
+  function second(x){   /* 2차 기준 값 */
+    if(rule==="none") return 0;
+    if(rule==="high") return x.max;
+    var a=calcScore(x.vals,"trim").avg; return a===null?x.avg:a;
+  }
   var out=(rows||[]).map(function(r){
     var o={}, k; for(k in r) if(own(r,k)) o[k]=r[k];
     if(o.avg===undefined){ var c=calcScore(o.vals,o.mode); o.avg=c.avg; o.sum=c.sum; o.excl=c.excl; }
     o.complete=o.avg!==null; o.excl=o.excl||[];
     o.max=o.complete?((o.vals&&o.vals.length)?Math.max.apply(null,o.vals.map(Number)):o.avg):null;
-    o.rank=null; o.grade=""; o.tie=false; o.tieCount=1; o.tieBreak=""; return o;
+    o.rank=null; o.pos=null; o.grade=""; o.tie=false; o.tieCount=1; o.tieBreak=""; o.tiePending=false; o.tieGroup=null; o.gradePending=false; return o;
   });
-  var ranked=out.filter(function(x){return x.complete;}).sort(byRank);
-  var i=0,j,g;
-  while(i<ranked.length){
-    for(j=i+1;j<ranked.length && ranked[j].avg===ranked[i].avg;j++);
-    g=ranked.slice(i,j);
-    var same=g.some(function(x,k){return k>0 && x.max===g[k-1].max;}), diff=g.some(function(x,k){return k>0 && x.max!==g[k-1].max;});
-    g.forEach(function(x){
-      x.rank=i+1;
-      if(g.length>1){ x.tie=true; x.tieCount=g.length; x.tieBreak=!same?"최고점 순":(diff?"최고점·참가번호 순":"참가번호 순"); }
-    });
+  var list=out.filter(function(x){return x.complete;}).map(function(x){return {x:x,k:second(x)};})
+    .sort(function(a,b){ return (b.x.avg-a.x.avg)||(b.k-a.k)||(a.x.no-b.x.no); });
+  var ranked=list.map(function(w){return w.x;}), i=0,j,m,n;
+  while(i<list.length){
+    for(j=i+1;j<list.length && list[j].x.avg===list[i].x.avg;j++);
+    for(m=i;m<j;m=n){
+      for(n=m+1;n<j && list[n].k===list[m].k;n++);
+      for(var q=m;q<n;q++){
+        var x=list[q].x; x.rank=i+1; x.pos=q+1;
+        if(j-i>1){ x.tie=true; x.tieCount=j-i; x.tiePending=n-m>1; x.tieBreak=x.tiePending?R.same:R.split; if(x.tiePending) x.tieGroup=m+1; }
+      }
+    }
     i=j;
   }
   var bands=[]; GRADE_ORDER.forEach(function(gr){ for(var k=0;k<(+((awards||{})[gr])||0);k++) bands.push(gr); });
   ranked.forEach(function(x,k){ if(k<bands.length) x.grade=bands[k]; });
+  ranked.forEach(function(x){ x.gradePending=x.tiePending && ranked.some(function(y){return y.tieGroup===x.tieGroup && y.grade!==x.grade;}); });
   var warnings=[], boundary=[];
   for(i=0;i<ranked.length-1 && i<bands.length;i++){
     var here=ranked[i], next=ranked[i+1];
@@ -1593,7 +1625,7 @@ function rankRows(rows, awards){
   return {rows:out,ranked:ranked,winners:ranked.filter(function(x){return x.grade;}),warnings:warnings,boundary:boundary,
     awardTotal:bands.length,completeCount:ranked.length,incompleteCount:incomplete};
 }
-function tieText(x){ return x.tie ? "공동 "+x.rank+"위 (동점 "+x.tieCount+"명 · "+x.tieBreak+")" : (x.rank?x.rank+"위":"—"); }
+function tieText(x){ return x.tie ? "공동 "+x.rank+"위 (동점 "+x.tieCount+"명 · "+(x.tiePending?TIE_WAIT:x.tieBreak)+")" : (x.rank?x.rank+"위":"—"); }
 /* 참가번호가 바뀔 때 점수가 사람을 따라가게 한다. people의 no는 옛 번호 → {people, scores} */
 function renumberWithScores(people, scores){
   var ns={}, list=(people||[]).map(function(p,i){
@@ -1620,16 +1652,16 @@ function scoresCSV(rows, opts){
   var o=opts||{}, n=o.judges||(rows||[]).reduce(function(m,r){return Math.max(m,(r.vals||[]).length);},0), head=["번호","성명","소속","작품","시인"], i;
   for(i=1;i<=n;i++) head.push("위원"+i);
   head=head.concat(["합계","평균","순위","동점","등급","상태"]);
-  var list=(rows||[]).slice().sort(function(a,b){ return a.complete&&b.complete?byRank(a,b):(a.complete?-1:(b.complete?1:a.no-b.no)); });
+  var list=(rows||[]).slice().sort(function(a,b){ return a.complete&&b.complete?(a.rank-b.rank)||(a.pos-b.pos):(a.complete?-1:(b.complete?1:a.no-b.no)); });
   return csvText([head].concat(list.map(function(r){
     var c=[r.no,r.name,r.org,r.poem,r.poet];
     for(var k=0;k<n;k++) c.push(r.vals[k]);
-    return c.concat([r.sum,r.avg===null?"":r.avg.toFixed(2),r.rank,r.tie?"동점 "+r.tieCount+"명":"",r.grade,r.complete?"완료":"미입력"]);
+    return c.concat([r.sum,r.avg===null?"":r.avg.toFixed(2),r.rank,r.tie?"동점 "+r.tieCount+"명"+(r.tiePending?" · 위원장 결정 대기":""):"",r.grade,r.complete?"완료":"미입력"]);
   })));
 }
 function awardsCSV(rows, opts){
   var win=(rows||[]).filter(function(r){return r.grade;}).slice().sort(function(a,b){
-    return (GRADE_ORDER.indexOf(a.grade)-GRADE_ORDER.indexOf(b.grade))||byRank(a,b); });
+    return (GRADE_ORDER.indexOf(a.grade)-GRADE_ORDER.indexOf(b.grade))||(a.pos-b.pos); });
   return csvText([["연번","등급","성명","소속","작품","시인","평균"]].concat(win.map(function(r,i){
     return [i+1,r.grade,r.name,r.org,r.poem,r.poet,r.avg.toFixed(2)]; })));
 }
@@ -2103,7 +2135,7 @@ root.SRCore = {
   startOfDay:startOfDay, parseDateISO:parseDateISO, isoDate:isoDate, addDays:addDays, daysBetween:daysBetween, ddayOf:ddayOf, dueDateOf:dueDateOf, fmtDateKo:fmtDateKo, timeAdd:timeAdd, timeKo:timeKo,
   normalizeState:normalizeState, normalizeReport:normalizeReport, loadStateText:loadStateText,
   contestMeta:contestMeta, allContests:allContests, currentContestId:currentContestId, createContest:createContest, deleteContest:deleteContest, checkNameRound:checkNameRound, shortName:shortName,
-  parseScore:parseScore, calcScore:calcScore, buildScoreRows:buildScoreRows, rankRows:rankRows, tieText:tieText, renumberWithScores:renumberWithScores, dropJudgeColumn:dropJudgeColumn, hasScores:hasScores,
+  parseScore:parseScore, calcScore:calcScore, buildScoreRows:buildScoreRows, rankRows:rankRows, tieText:tieText, TIE_RULES:TIE_RULES, tieRuleLabel:tieRuleLabel, tieRuleNote:tieRuleNote, tieRuleShort:tieRuleShort, renumberWithScores:renumberWithScores, dropJudgeColumn:dropJudgeColumn, hasScores:hasScores,
   csvCell:csvCell, scoresCSV:scoresCSV, awardsCSV:awardsCSV, parseRosterText:parseRosterText, exampleGroups:exampleGroups,
   exportBackup:exportBackup, validateBackup:validateBackup, programSchedule:programSchedule, draftTemplate:draftTemplate, draftPrompt:draftPrompt, maskPeople:maskPeople, unmaskPeople:unmaskPeople,
   migrateModel:migrateModel, parseAIPool:parseAIPool, buildAIRequest:buildAIRequest, parseAIReply:parseAIReply, extractTextOf:extractTextOf, classifyAIError:classifyAIError, redactKey:redactKey, createAIClient:createAIClient, aiBadge:aiBadge
@@ -2369,7 +2401,7 @@ function renderTop(){
         icon(t.ic)+'<span>'+t.label+'</span></button>';
     }).join("")+'</nav>'+
     (isDrill()?'<div class="badge drill" style="margin:12px 0 0;text-align:center">연습 모드 · 제16회 기록</div>':'')+
-    '<div class="rfoot">테스트용 · v0.3 (2026-12-27)<br>'+esc(chairLabel())+'<br>데이터는 이 기기에만 저장됩니다</div>';
+    '<div class="rfoot">테스트용 · v0.4 (2026-12-30)<br>'+esc(chairLabel())+'<br>데이터는 이 기기에만 저장됩니다</div>';
   document.getElementById("rail").innerHTML = rail;
 
   document.getElementById("tabbar").innerHTML = TABS.map(function(t){
@@ -2825,7 +2857,7 @@ function renderGuide(){
       '<li>AI로 쓰기를 직접 누를 때만 그 글이 AI 회사로 전송됩니다(명단 이름·전화번호는 가림).</li>'+
       '<li>대회 종료 90일 뒤 명단·연락처를 파기하는 일정은 P6-08에 있습니다.</li></ul>'+
   '</div>';
-  h+='<p class="foot">시낭송대회 AI 지휘본부 · 테스트용 v0.3 (2026-12-27)<br>'+
+  h+='<p class="foot">시낭송대회 AI 지휘본부 · 테스트용 v0.4 (2026-12-30)<br>'+
     esc(chairLabel())+' · 기획·제작 의뢰 한경동</p>';
   return h;
 }
@@ -3236,7 +3268,7 @@ function docProgram(){
     '<tr><td class="c" style="font-weight:800">합 계</td><td class="c" style="font-weight:800">100</td>'+
       '<td style="font-size:8.4pt">위원별 합계 100점 만점</td></tr>'+
     '</tbody></table>'+
-    '<p class="pnote">집계: 위원 '+nj+'인의 점수'+(cstate().scoreMode!=="all"&&nj>=4?'에서 최고 1개·최저 1개를 제외하고, 남은 점수의 평균':'를 모두 더한 평균')+'(소수 둘째 자리)으로 순위를 정합니다. 동점이면 최고점이 높은 순, 그래도 같으면 참가번호 순입니다.</p>'+
+    '<p class="pnote">집계: 위원 '+nj+'인의 점수'+(cstate().scoreMode!=="all"&&nj>=4?'에서 최고 1개·최저 1개를 제외하고, 남은 점수의 평균':'를 모두 더한 평균')+'(소수 둘째 자리)으로 순위를 정합니다. '+esc(C.tieRuleShort(cstate().tieRule))+' (동점 처리 기본안 · 편집 가능 · 정인성 회장 최종 확정 전)</p>'+
     (many?'':awardsTable()));
   if(many) bodies.push(awardsTable());
   function awardsTable(){ return (
@@ -3380,36 +3412,39 @@ function docScore(){
 /* 위원 수는 명단(심사위원)이 기준이고, 명단이 비어 있을 때만 설정의 숫자를 쓴다 */
 function judgeCount(){ var r=rNow(); return Math.max(1,Math.min(15,r.judges.length||cstate().judges||5)); }
 
+var TIE_DRAFT="기본안(편집 가능) · 정인성 회장 최종 확정 전";
+function tieBadge(x){ return x.tie?'<span class="tiebadge">'+(x.tiePending?"위원장 결정 대기":"동점")+'</span>':""; }
 function scoreRows(){
-  var n=judgeCount(), rows=C.buildScoreRows(rNow().participants,S.scores[S.active],n,cstate().scoreMode), t=C.rankRows(rows,cstate().awards);
+  var n=judgeCount(), rows=C.buildScoreRows(rNow().participants,S.scores[S.active],n,cstate().scoreMode), t=C.rankRows(rows,cstate().awards,cstate().tieRule);
   t.judges=n; return t;
 }
 function docTally(){
   var e=docEvent(), t=scoreRows(), n=t.judges, cs=cstate(), trim=cs.scoreMode!=="all"&&n>=4;
-  var jw=n<=9?12:8.4, pmW=273-10-26-15-13-19-n*jw;
+  var jw=n<=9?12:8.4, rkW=t.ranked.some(function(x){return x.tiePending;})?22:13, pmW=273-10-26-15-rkW-19-n*jw;
   var how=trim?"최고·최저 각 1개 제외":"전체 평균";
   var ths='', cols='', i;
   for(i=0;i<n;i++){ ths+='<th>위원'+(n>9?'<br>':'')+(i+1)+'</th>'; cols+='<col style="width:'+jw+'mm">'; }
   var ties=[], seen={};
-  t.ranked.forEach(function(x){ if(x.tie && !seen[x.rank]){ seen[x.rank]=1; ties.push(C.tieText(x)+" "+t.ranked.filter(function(y){return y.rank===x.rank;}).map(function(y){return y.name;}).join("·")); } });
+  t.ranked.forEach(function(x){ var k=x.rank+"/"+x.tieGroup; if(x.tie && !seen[k]){ seen[k]=1; ties.push(C.tieText(x)+" "+t.ranked.filter(function(y){return y.rank===x.rank && y.tieGroup===x.tieGroup;}).map(function(y){return y.name;}).join("·")); } });
+  var ruleNote="· 동점 처리 규정 — "+TIE_DRAFT+": "+C.tieRuleNote(cs.tieRule)+" 위원장 서명 전에는 확정이 아닙니다.";
   /* 동점·경계 안내가 늘면 그만큼 표 자리를 줄인다 */
-  var cap=108-(n>9?3:0)-(S.demoScores[S.active]?5:0)-(ties.length?4*textLines(ties.slice(0,4).join(" / "),255,8):0)-4*t.boundary.length;
+  var cap=108-(n>9?3:0)-(S.demoScores[S.active]?5:0)-(ties.length?4*textLines(ties.slice(0,4).join(" / "),255,8):0)-4*t.boundary.length-4*(textLines(ruleNote,255,7.2)-1);
   var fit=fitRows(t.rows,cap,7,5,function(x,row){ return Math.max(row,textLines(x.poem,pmW-2,7.4)*3.3+1,textLines(x.name,24,8.4)*3.6+1); }), rowMM=fit.row, chunks=fit.chunks;
   return makePages("tally",true,e,chunks.map(function(ch,ci){
     var body=ch.length?ch.map(function(x){
       var cells=x.vals.map(function(v,k){ return v===null?'<td></td>':(x.excl.indexOf(k)>=0?'<td class="ex">( '+fmtScore(v)+' )</td>':'<td>'+fmtScore(v)+'</td>'); }).join("");
       return '<tr'+(x.rank===1?' class="top"':'')+'><td>'+esc(x.no)+'</td><td class="nm">'+esc(x.name)+'</td><td class="pm">'+esc(x.poem)+'</td>'+cells+
-        '<td style="font-weight:800">'+(x.avg===null?'미입력':x.avg.toFixed(2))+'</td><td>'+(x.rank||'—')+(x.tie?' <small>동점</small>':'')+'</td><td class="gr">'+esc(x.grade||'—')+'</td></tr>';
+        '<td style="font-weight:800">'+(x.avg===null?'미입력':x.avg.toFixed(2))+'</td><td>'+(x.rank||'—')+(x.tiePending?' <small class="tw">위원장 결정 대기</small>':(x.tie?' <small>동점</small>':''))+'</td><td class="gr">'+esc(x.grade||'—')+'</td></tr>';
     }).join(""):'<tr><td colspan="'+(n+6)+'" class="pm">참가자 명단이 비어 있습니다.</td></tr>';
     var last=ci===chunks.length-1;
     return '<h2 class="ptitle sm">심사 집계표'+(chunks.length>1?' ('+(ci+1)+'/'+chunks.length+')':'')+' <span style="font-family:var(--kr);font-size:8pt;color:#666;letter-spacing:0">위원 '+n+'인 · '+how+'</span></h2>'+
       (S.demoScores[S.active]?'<p class="pnote" style="color:#A2762A;margin:0 0 1.5mm">※ 예시 점수로 계산된 화면입니다. 실제 대회 전에 점수를 지우고 인쇄하세요.</p>':'')+
-      '<table class="pt tally'+(n>9?' many':'')+'" style="--row:'+rowMM+'mm"><colgroup><col style="width:10mm"><col style="width:26mm"><col>'+cols+'<col style="width:15mm"><col style="width:13mm"><col style="width:19mm"></colgroup>'+
+      '<table class="pt tally'+(n>9?' many':'')+'" style="--row:'+rowMM+'mm"><colgroup><col style="width:10mm"><col style="width:26mm"><col>'+cols+'<col style="width:15mm"><col style="width:'+rkW+'mm"><col style="width:19mm"></colgroup>'+
       '<thead><tr><th>번호</th><th>성명</th><th>작품</th>'+ths+'<th>평균</th><th>순위</th><th>수상 등급</th></tr></thead><tbody>'+body+'</tbody></table>'+
       (!last?'<p class="pnote" style="text-align:right">다음 쪽에 이어집니다 →</p>':
       '<div class="tallnote">'+(trim?'· 괄호 ( )는 최고·최저로 제외된 점수입니다. 평균은 남은 '+(n-2)+'인의 평균(소수 둘째 자리)입니다.':'· 평균은 위원 '+n+'인 전체의 평균(소수 둘째 자리)입니다.')+(cs.scoreMax!==100?' 위원별 '+cs.scoreMax+'점 만점.':'')+'<br>'+
         '· 수상 인원: '+GRADE_ORDER.map(function(g){return g+' '+(+cs.awards[g]||0);}).join(" · ")+' — 합계 '+awardTotal()+'명.<br>'+
-        '· 동점 시: 최고점이 높은 순 → 참가번호 빠른 순. 위원장 서명 전에는 확정이 아닙니다.'+
+        esc(ruleNote)+
         (ties.length?'<br>· 동점: '+esc(ties.slice(0,4).join(" / "))+(ties.length>4?' 외 '+(ties.length-4)+'건':''):'')+
         t.boundary.map(function(b){return '<br><b>※ '+esc(b.upper+"·"+b.lower)+' 경계 동점 — 위원장 확인 필요</b>';}).join("")+'</div>'+
       '<div class="signrow"><span>위와 같이 집계하였음을 확인합니다.</span><span class="dt">'+esc(e.dateText)+'</span>'+
@@ -3569,6 +3604,10 @@ function renderDocs(){
   if(r.seed) h+='<div class="warnbox"><span aria-hidden="true">⚠</span><span><b>예시 명단</b>으로 만들어져 있습니다. 명단 편집에서 실제 참가자·심사위원으로 바꾸면 문서에 자동으로 반영됩니다.</span></div>';
   else h+=exampleWarn(r);
   if(!cs.date) h+='<div class="warnbox"><span aria-hidden="true">⚠</span><span>대회 날짜가 비어 있습니다. 설정에서 날짜를 넣어야 문서에 일시가 들어갑니다.</span></div>';
+
+  h+='<div class="card"><div class="ch"><h2>동점 처리 규정</h2><span class="side">'+esc(C.tieRuleLabel(cs.tieRule))+'</span></div>'+
+    '<p class="hint tiedraft">'+TIE_DRAFT+'</p><p class="hint">현재 규정: '+esc(C.tieRuleLabel(cs.tieRule))+' — '+esc(C.tieRuleNote(cs.tieRule))+'</p>'+
+    '<div class="rowbtns" style="margin-top:11px"><button class="btn sm ghost" data-act="tab" data-tab="score">집계 탭에서 바꾸기</button></div></div>';
 
   function docCard(k){
     var m=DOCS[k];
@@ -3828,20 +3867,26 @@ function scoreInput(r,j,cls){
   var v=r.vals[j];
   return '<input type="text" class="'+cls+(r.excl.indexOf(j)>=0?" ex":"")+'" inputmode="decimal" enterkeyhint="next" autocomplete="off" maxlength="7" data-sc="'+(+r.no)+'" data-j="'+j+'" value="'+(v===null?"":esc(v))+'" aria-label="'+esc(r.name)+' '+esc(judgeName(j))+' 점수">';
 }
+/* 등급 경계에 걸린 결정 대기 동점 — 수상 밖으로 나열된 사람도 빠뜨리지 않고 알린다 */
+function pendingGroups(t){
+  return t.ranked.filter(function(x){return x.gradePending && x.pos===x.tieGroup;}).map(function(x){
+    return '<p class="hint">등급 결정 대기: '+t.ranked.filter(function(y){return y.tieGroup===x.tieGroup;}).map(function(y){return esc(y.name)+'('+(y.grade||"수상 밖")+')';}).join(" · ")+' — 괄호 안은 임시 배정이며 위원장 결정에 따라 바뀝니다.</p>';
+  }).join("");
+}
 function scoreResult(t){
   var h='<div class="card"><div class="ch"><h2>결과 · 순위</h2><span class="side">완료 '+t.completeCount+' / '+t.rows.length+'명</span></div>';
   h+=t.warnings.map(function(w){return '<div class="warnbox"><span aria-hidden="true">⚠</span><span>'+esc(w.text)+'</span></div>';}).join("");
   if(!t.ranked.length) h+='<p class="empty">한 참가자의 점수를 모든 위원이 넣으면 순위가 나타납니다.</p>';
   h+='<ol class="ranks">'+t.ranked.map(function(x){
-    return '<li><span class="rk">'+x.rank+'</span><div class="rb"><b>'+esc(x.name||"(이름 없음)")+'</b>'+(x.tie?'<span class="tiebadge">동점</span>':'')+
+    return '<li><span class="rk">'+x.rank+'</span><div class="rb"><b>'+esc(x.name||"(이름 없음)")+'</b>'+tieBadge(x)+
       '<span>'+x.no+'번 · '+esc(x.poem)+(x.tie?' · '+esc(C.tieText(x)):'')+'</span><span class="vals">'+x.vals.map(function(v,i){return x.excl.indexOf(i)>=0?'( '+fmtScore(v)+' )':fmtScore(v);}).join(" · ")+'</span></div>'+
       '<div class="ra"><b>'+x.avg.toFixed(2)+'</b><span>'+esc(x.grade||"—")+'</span></div></li>'; }).join("")+'</ol></div>';
   h+='<div class="card"><div class="ch"><h2>수상자 미리보기</h2><span class="side">'+t.winners.length+' / '+t.awardTotal+'명</span></div>'+
     GRADE_ORDER.map(function(g){
       var w=t.winners.filter(function(x){return x.grade===g;}), n=+cstate().awards[g]||0; if(!n) return "";
-      return '<div class="gblk"><h3>'+g+' <span>'+w.length+'/'+n+'명</span></h3>'+(w.length?w.map(function(x){
-        return '<p><b>'+esc(x.name)+'</b> '+esc(x.org)+(x.poem?' · 「'+esc(x.poem)+'」':'')+' · '+x.avg.toFixed(2)+(x.tie?' <span class="tiebadge">동점</span>':'')+'</p>'; }).join(""):'<p class="muted">아직 정해지지 않았습니다</p>')+'</div>';
-    }).join("")+'<p class="hint">위원장이 집계표에 서명하기 전에는 확정이 아닙니다.</p></div>';
+      return '<div class="gblk"><h3>'+g+' <span>'+w.length+'/'+n+'명</span>'+(w.some(function(x){return x.gradePending;})?' <span class="tiebadge">위원장 결정 대기</span>':'')+'</h3>'+(w.length?w.map(function(x){
+        return '<p><b>'+esc(x.name)+'</b> '+esc(x.org)+(x.poem?' · 「'+esc(x.poem)+'」':'')+' · '+x.avg.toFixed(2)+(x.tie?' '+tieBadge(x):'')+(x.tiePending?'<br><span class="muted">'+esc(C.tieText(x))+'</span>':'')+'</p>'; }).join(""):'<p class="muted">아직 정해지지 않았습니다</p>')+'</div>';
+    }).join("")+pendingGroups(t)+'<p class="hint">위원장이 집계표에 서명하기 전에는 확정이 아닙니다.</p></div>';
   return h;
 }
 function scoreExports(){
@@ -3858,6 +3903,10 @@ function renderScore(){
   h+='<div class="card"><div class="field" style="margin:0"><span>집계 방식</span><div class="segbtns" style="margin-bottom:4px">'+
       [["trim","최고·최저 제외 평균"],["all","전체 평균"]].map(function(x){return '<button data-act="sc-mode" data-v="'+x[0]+'" aria-pressed="'+(cs.scoreMode===x[0])+'">'+x[1]+'</button>';}).join("")+'</div>'+
       '<p class="hint">'+(cs.scoreMode==="all"?"위원 "+t.judges+"인의 점수를 모두 더해 평균을 냅니다.":(t.judges<4?"위원이 3명 이하라 최고·최저를 빼지 않고 전체 평균으로 계산합니다(기획서 10.2).":"가장 높은 점수 1개와 가장 낮은 점수 1개를 빼고 평균을 냅니다(기본)."))+'</p></div>'+
+    '<div class="field" style="margin:12px 0 0"><span>동점 처리 규정</span><div class="segbtns" style="margin-bottom:4px">'+
+      Object.keys(C.TIE_RULES).map(function(k){return '<button data-act="sc-tie" data-v="'+k+'" aria-pressed="'+(cs.tieRule===k)+'">'+esc(C.TIE_RULES[k].label)+'</button>';}).join("")+'</div>'+
+      '<p class="hint">'+esc(C.tieRuleNote(cs.tieRule))+'</p><p class="hint tiedraft">'+TIE_DRAFT+'</p>'+
+      (cs.tieRule==="trim"&&(cs.scoreMode!=="all"||t.judges<4)?'<p class="hint">지금 집계에서는 순위 평균과 비교할 제외 평균이 같은 값이라, 동점이 모두 결정 대기로 남습니다. 이 규정은 위원 4인 이상을 「전체 평균」으로 집계할 때 동점을 가릅니다.</p>':'')+'</div>'+
     '<label class="maxrow"><span>위원 1명의 만점</span><input type="text" inputmode="numeric" id="scMax" value="'+cs.scoreMax+'" aria-label="위원 1명의 만점"><span>점</span></label></div>';
   h+='<div class="vrow"><div class="vseg" role="group" aria-label="점수 입력 방식">'+
       '<button class="'+(tb?"":"on")+'" data-act="sc-view" data-v="quick" aria-pressed="'+(!tb)+'">빠른 입력</button><button class="'+(tb?"on":"")+'" data-act="sc-view" data-v="table" aria-pressed="'+tb+'">표로 보기</button></div></div>';
@@ -3885,7 +3934,7 @@ function updateScores(){
   t.rows.forEach(function(r){
     var a=document.getElementById("av-"+r.no); if(!a) return;
     a.textContent=r.avg===null?"—":r.avg.toFixed(2);
-    document.getElementById("rk-"+r.no).innerHTML=r.rank?r.rank+(r.tie?'<br><span class="tiebadge">동점</span>':''):"—";
+    document.getElementById("rk-"+r.no).innerHTML=r.rank?r.rank+(r.tie?'<br>'+tieBadge(r):''):"—";
     document.getElementById("gr-"+r.no).textContent=r.grade||"—";
     var ins=document.querySelectorAll('.sctbl input[data-sc="'+r.no+'"]');
     for(var i=0;i<ins.length;i++) ins[i].classList.toggle("ex",r.excl.indexOf(i)>=0);
@@ -4153,6 +4202,10 @@ function handleAct(a,el,id,v){
       left.forEach(function(t){ cstate().status[t.id]="done"; }); save(); closeSheet(); render(); toast(left.length+"건을 완료로 정리했습니다"); }); return true;
   }
   if(a==="sc-mode"){ cstate().scoreMode=v==="all"?"all":"trim"; save(); render(); toast(v==="all"?"전체 평균으로 집계합니다":"최고·최저를 빼고 집계합니다"); return true; }
+  if(a==="sc-tie"){
+    if(!C.own(C.TIE_RULES,v)) return true;
+    cstate().tieRule=v; save(); render(); toast("동점 처리 규정을 「"+C.tieRuleLabel(v)+"」으로 바꿨습니다"); return true;
+  }
   if(a==="sc-view"){ S.ui.scoreView=v==="table"?"table":"quick"; save(); render(); return true; }
   if(a==="sc-judge"){
     S.ui.scoreJudge=+v||0; save();
